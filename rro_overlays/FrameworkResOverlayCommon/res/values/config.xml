@@ -423,6 +423,9 @@
     <integer name="config_cpu_temp_divider">1000</integer>
 
     <!-- Whether device has turbo power charging support -->
+    <!-- Bytes that the PinnerService will pin for WebView -->
+    <integer name="config_pinnerWebviewPinBytes">20971520</integer>
+
     <bool name="config_hasTurboPowerCharger">true</bool>
 
     <!-- Path to fast charging status file to detect whether an oem fast charger is active -->
