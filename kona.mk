@@ -319,6 +319,7 @@ PRODUCT_PACKAGES += \
     SettingsProviderOverlayCommon \
     SystemUIOverlayCommon \
     TelephonyOverlayCommon \
+    TetheringConfigOverlayCommon \
     WifiResourcesOverlayCommon
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
