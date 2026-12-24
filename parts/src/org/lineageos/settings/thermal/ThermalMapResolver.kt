@@ -76,6 +76,7 @@ object ThermalMapResolver {
     private var cachedGpuFreqsMhz: IntArray? = null
     private var cachedCpuMaxMhz: Map<Int, Int>? = null
 
+    @JvmStatic
     @Synchronized
     fun ensureLoaded() {
         if (initialized) return
