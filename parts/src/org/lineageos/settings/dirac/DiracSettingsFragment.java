@@ -59,27 +59,38 @@ public class DiracSettingsFragment extends SettingsBasePreferenceFragment implem
             Log.d(TAG, "Dirac is not present in system");
         }
 
-        boolean enhancerEnabled = mDiracUtils != null ? mDiracUtils.isDiracEnabled() : false;
+        boolean available = mDiracUtils != null;
+        boolean enhancerEnabled = available && mDiracUtils.isDiracEnabled();
         mSwitchBar = (MainSwitchPreference) findPreference(PREF_ENABLE);
-        mSwitchBar.addOnSwitchChangeListener(this);
-        mSwitchBar.setChecked(enhancerEnabled);
+        if (mSwitchBar != null) {
+            mSwitchBar.addOnSwitchChangeListener(this);
+            mSwitchBar.setEnabled(available);
+            mSwitchBar.setChecked(enhancerEnabled);
+        }
 
         mHeadsetType = (ListPreference) findPreference(PREF_HEADSET);
-        mHeadsetType.setOnPreferenceChangeListener(this);
+        if (mHeadsetType != null) {
+            mHeadsetType.setOnPreferenceChangeListener(this);
+            mHeadsetType.setEnabled(enhancerEnabled);
+        }
 
         mPreset = (ListPreference) findPreference(PREF_PRESET);
-        mPreset.setOnPreferenceChangeListener(this);
+        if (mPreset != null) {
+            mPreset.setOnPreferenceChangeListener(this);
+            mPreset.setEnabled(enhancerEnabled);
+        }
 
         mHifi = (SwitchPreferenceCompat) findPreference(PREF_HIFI);
-        mHifi.setOnPreferenceChangeListener(this);
+        if (mHifi != null) {
+            mHifi.setOnPreferenceChangeListener(this);
+            mHifi.setEnabled(enhancerEnabled);
+        }
 
         mScenes = (ListPreference) findPreference(PREF_SCENE);
-        mScenes.setOnPreferenceChangeListener(this);
-
-        mHeadsetType.setEnabled(enhancerEnabled);
-        mPreset.setEnabled(enhancerEnabled);
-        mHifi.setEnabled(enhancerEnabled);
-        mScenes.setEnabled(enhancerEnabled);
+        if (mScenes != null) {
+            mScenes.setOnPreferenceChangeListener(this);
+            mScenes.setEnabled(enhancerEnabled);
+        }
     }
 
     @Override
