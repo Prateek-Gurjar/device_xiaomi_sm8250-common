@@ -54,6 +54,15 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".PackageRemovedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".dirac.DiracActivity"
             android:exported="true"
@@ -524,6 +533,34 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- Power-off alarm (opt-in) -->
+        <activity
+            android:name=".alarm.PowerOffAlarmActivity"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
+            android:label="Power-off alarm"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:value="Wake device before the next alarm when powered off" />
+        </activity>
+
+        <receiver
+            android:name=".alarm.NextAlarmReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
 
         <!-- Smart Resolution (per-app downscaling) -->
         <activity

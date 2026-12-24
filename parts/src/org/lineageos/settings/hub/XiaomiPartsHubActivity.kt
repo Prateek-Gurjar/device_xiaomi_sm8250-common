@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -67,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.lineageos.settings.alarm.PowerOffAlarmActivity
 import org.lineageos.settings.battery.BatteryHealthActivity
 import org.lineageos.settings.charge.ChargeActivity
 import org.lineageos.settings.dirac.DiracActivity
@@ -147,6 +149,7 @@ private fun XiaomiPartsHubScreen(
     val audio = listOf(
         HubItem("Dirac Sound Enhancer", "Audio presets, EQ & Hi-Fi enhancements", Icons.Rounded.Headphones, Color(0xFF26A69A), DiracActivity::class.java),
         HubItem("Clear Speaker", "Play cleaning tone to eject dust/water", Icons.Rounded.Speaker, Color(0xFF8D6E63), ClearSpeakerActivity::class.java),
+        HubItem("Power-off Alarm", "Opt-in wake before alarm when off", Icons.Rounded.Alarm, Color(0xFF546E7A), PowerOffAlarmActivity::class.java),
     )
 
     Scaffold(
