@@ -425,6 +425,34 @@ fun ThermalScreen(
                                     }
                                 }
                             }
+                            if (d.hotplugLimits.isNotEmpty()) {
+                                item {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text("CPU Hotplug Limits", style = MaterialTheme.typography.titleSmall)
+                                        d.hotplugLimits.forEach { step ->
+                                            Text(
+                                                text = "  ≥ ${step.tempC}  →  ${step.value}",
+                                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            if (d.brightnessSteps.isNotEmpty()) {
+                                item {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text("Brightness Dimming Steps", style = MaterialTheme.typography.titleSmall)
+                                        d.brightnessSteps.take(5).forEach { step ->
+                                            Text(
+                                                text = "  ≥ ${step.tempC}  →  level ${step.value}",
+                                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                             if (d.wiredChargeRange != null || d.wirelessChargeRange != null ||
                                 d.hbmDisableTemp != null || d.modemLimitTemp != null
                             ) {

@@ -58,6 +58,8 @@ object ThermalMapResolver {
         val sensor: String,
         val cpuClusters: List<CpuClusterLimit>,
         val gpuSteps: List<ThermalStep>,
+        val hotplugLimits: List<ThermalStep>,
+        val brightnessSteps: List<ThermalStep>,
         val hbmDisableTemp: String?,
         val wiredChargeRange: String?,
         val wirelessChargeRange: String?,
@@ -211,6 +213,8 @@ object ThermalMapResolver {
         var sensorName = "VIRTUAL-SENSOR"
         val cpuSteps = sortedMapOf<Int, List<ThermalStep>>()
         var gpuSteps = emptyList<ThermalStep>()
+        val hotplugSteps = mutableListOf<ThermalStep>()
+        var brightnessSteps = emptyList<ThermalStep>()
         var hbmTemp: String? = null
         var wiredRange: String? = null
         var wirelessRange: String? = null
@@ -244,7 +248,14 @@ object ThermalMapResolver {
                                 }
                             }
                             device == "gpu" -> gpuSteps = parseGpuSteps(trig, target, gpuFreqs)
-                            device == "thermal-hbm-disabled" -> hbmTemp = firstTemp(trig)
+                            device.contains("hotplug") -> {
+                                firstTemp(trig)?.let { t -> hotplugSteps.add(ThermalStep(t, device)) }
+                            }
+                            device == "backlight-clone" || device == "lcd" || device == "backlight" -> {
+                                val parsed = parseRawSteps(trig, target)
+                                if (parsed.isNotEmpty()) brightnessSteps = parsed
+                            }
+                            device == "thermal-hbm-disabled" || device == "thermal_hbm_disabled" -> hbmTemp = firstTemp(trig)
                             device == "battery" -> wiredRange = tempRange(trig)
                             device == "wireless_charge" -> wirelessRange = tempRange(trig)
                             device == "modem_limit" -> modemTemp = firstTemp(trig)
@@ -269,12 +280,31 @@ object ThermalMapResolver {
             sensor = sensorName,
             cpuClusters = clusters,
             gpuSteps = gpuSteps,
+            hotplugLimits = hotplugSteps,
+            brightnessSteps = brightnessSteps,
             hbmDisableTemp = hbmTemp,
             wiredChargeRange = wiredRange,
             wirelessChargeRange = wirelessRange,
             modemLimitTemp = modemTemp,
             rawSectionCount = sectionCount,
         )
+    }
+
+    private fun parseRawSteps(trigStr: String, targetStr: String): List<ThermalStep> {
+        val trigs = trigStr.split(Regex("\\s+"))
+        val targets = targetStr.split(Regex("\\s+"))
+        val count = minOf(trigs.size, targets.size)
+        val out = mutableListOf<ThermalStep>()
+        var lastVal: String? = null
+        for (i in 0 until count) {
+            val t = formatTemp(trigs[i]) ?: continue
+            val v = targets[i].trim()
+            if (v.isNotEmpty() && v != lastVal) {
+                lastVal = v
+                out.add(ThermalStep(t, v))
+            }
+        }
+        return out
     }
 
     private fun parseMhzSteps(trigStr: String, targetStr: String): List<ThermalStep> {
@@ -387,11 +417,30 @@ object ThermalMapResolver {
         return candidates?.sortedBy { it.name }?.firstOrNull()
     }
 
-    private fun readAndDecrypt(file: File): String {
-        val raw = file.readBytes()
-        if (looksLikePlainText(raw)) {
-            return String(raw, StandardCharsets.UTF_8)
+    fun listAllVendorConfigs(): List<String> {
+        val files = File(VENDOR_ETC).listFiles { _, name ->
+            name.startsWith("thermal") && name.endsWith(".conf")
+        } ?: return emptyList()
+        return files.map { it.name }.sorted()
+    }
+
+    fun decryptVendorConfig(fileName: String): Pair<String, Boolean>? {
+        if (!fileName.startsWith("thermal") || !fileName.endsWith(".conf") ||
+            fileName.contains("/") || fileName.contains("..")
+        ) {
+            return null
         }
+        val file = File(VENDOR_ETC, fileName)
+        if (!file.isFile || !file.canRead()) return null
+        return runCatching {
+            val raw = file.readBytes()
+            val plain = looksLikePlainText(raw)
+            val content = if (plain) String(raw, StandardCharsets.UTF_8) else decryptBytes(raw)
+            content to !plain
+        }.getOrNull()
+    }
+
+    private fun decryptBytes(raw: ByteArray): String {
         val cipher = Cipher.getInstance(CIPHER_TRANSFORM)
         cipher.init(
             Cipher.DECRYPT_MODE,
@@ -399,6 +448,14 @@ object ThermalMapResolver {
             IvParameterSpec(KEY_BYTES),
         )
         return String(cipher.doFinal(raw), StandardCharsets.UTF_8)
+    }
+
+    private fun readAndDecrypt(file: File): String {
+        val raw = file.readBytes()
+        if (looksLikePlainText(raw)) {
+            return String(raw, StandardCharsets.UTF_8)
+        }
+        return decryptBytes(raw)
     }
 
     private fun looksLikePlainText(data: ByteArray): Boolean {
