@@ -4,6 +4,8 @@ set_prop(vendor_init, vendor_displayfeature_prop)
 set_prop(vendor_init, vendor_ssr_prop)
 set_prop(vendor_init, vendor_video_prop)
 set_prop(vendor_init, vpp_prop)
+get_prop(vendor_init, parts_power_prop)
+set_prop(vendor_init, parts_power_prop)
 
 allow vendor_init {
   proc_dirty

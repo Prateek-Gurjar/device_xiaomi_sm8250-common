@@ -396,4 +396,33 @@
     <string name="kcal_contrast">Contrast</string>
     <string name="kcal_hue">Hue</string>
     <string name="kcal_reset">Reset to defaults</string>
+
+    <!-- Power Tools & Live Monitor -->
+    <string name="powertools_title">Power Tools</string>
+    <string name="powertools_summary">CPU/GPU tuning, ZRAM, I/O, network &amp; live monitor HUD</string>
+    <string name="powertools_subtitle">Live clocks, Adreno 650, ZRAM, I/O &amp; floating HUD</string>
+    <string name="powertools_presets_title">Power presets</string>
+    <string name="powertools_presets_summary">One-tap CPU/GPU/schedutil tuning profiles</string>
+    <string name="powertools_apply_boot_title">Apply on boot</string>
+    <string name="powertools_apply_boot_summary">Restore your saved Power Tools preset after restart</string>
+    <string name="powertools_auto_battery_title">Auto Battery Saver</string>
+    <string name="powertools_auto_battery_summary">Switch to Battery preset automatically at or below %1$d%%</string>
+    <string name="powertools_live_gauges_title">Live telemetry</string>
+    <string name="powertools_live_gauges_summary">Real-time CPU cluster clocks, GPU load, RAM, and ZRAM</string>
+    <string name="powertools_hud_title">Floating Live Monitor HUD</string>
+    <string name="powertools_hud_summary">Draggable compact overlay showing real-time hardware stats</string>
+    <string name="powertools_hud_enable">Show Live Monitor overlay</string>
+    <string name="powertools_hud_enable_summary">Keep a live CPU/GPU/temp/power pill visible over any app</string>
+
+    <!-- Battery Health & Stats -->
+    <string name="battery_health_title">Battery Health &amp; Stats</string>
+    <string name="battery_health_summary">Fuel-gauge SOH, capacity, cycle count, and live power telemetry</string>
+    <string name="battery_health_subtitle">TI BQ27Z561 health metrics &amp; real-time power draw</string>
+    <string name="battery_health_wear_title">Health &amp; wear</string>
+    <string name="battery_health_wear_summary">Hardware SOH, estimated capacity, cycles, and resistance</string>
+    <string name="battery_live_power_title">Live power</string>
+    <string name="battery_live_power_summary">Current charging or discharging draw and estimates</string>
+    <string name="battery_specs_title">Battery info</string>
+    <string name="battery_health_unavailable">Unavailable</string>
+    <string name="battery_open_charge_control">Adjust charge speed limit or bypass charging</string>
 </resources>

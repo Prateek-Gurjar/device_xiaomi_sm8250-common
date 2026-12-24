@@ -17,3 +17,6 @@ settingsdebug.instant.packages u:object_r:settingslib_prop:s0
 debug.media.vpp.          u:object_r:vpp_prop:s0
 debug.media.video.frc     u:object_r:vpp_prop:s0
 debug.media.video.vpp     u:object_r:vpp_prop:s0
+
+# PowerTools
+sys.parts.                u:object_r:parts_power_prop:s0

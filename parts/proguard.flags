@@ -26,6 +26,14 @@
   *;
 }
 
+-keep class org.lineageos.settings.powertools.** {
+  *;
+}
+
+-keep class org.lineageos.settings.battery.** {
+  *;
+}
+
 -keep class org.lineageos.settings.thermal.* {
   *;
 }

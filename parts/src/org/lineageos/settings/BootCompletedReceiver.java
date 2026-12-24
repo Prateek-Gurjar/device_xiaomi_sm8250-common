@@ -35,6 +35,7 @@ import androidx.preference.PreferenceManager;
 
 import org.lineageos.settings.charge.ChargeController;
 import org.lineageos.settings.dirac.DiracUtils;
+import org.lineageos.settings.powertools.PowerToolsManager;
 import org.lineageos.settings.kcal.KcalSettings;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.display.ColorService;
@@ -64,6 +65,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         VppUtils.startService(context);
         TouchControlCoordinator.syncService(context);
         ChargeController.syncService(context);
+        PowerToolsManager.applyOnBoot(context);
         ColorService.startService(context);
         FileUtils.enableService(context);
         overrideHdrTypes(context);
