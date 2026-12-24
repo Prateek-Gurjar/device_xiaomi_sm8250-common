@@ -138,6 +138,9 @@ fun ChargeScreen(
 
     var limitSupported by remember { mutableStateOf(ChargeController.isChargeLimitSupported()) }
     var bypassSupported by remember { mutableStateOf(ChargeController.isBypassSupported()) }
+    var boostSupported by remember { mutableStateOf(ChargeController.isChargeBoostSupported()) }
+    var boostEnabled by remember { mutableStateOf(ChargeController.isChargeBoostEnabled(context)) }
+    var boostForceAuth by remember { mutableStateOf(ChargeController.isBoostForceAuthEnabled(context)) }
     var limitEnabled by remember { mutableStateOf(ChargeController.isLimitEnabled(context)) }
     var limitLevel by remember { mutableIntStateOf(ChargeController.getLimitLevel(context)) }
     var maxLevel by remember { mutableIntStateOf(ChargeController.getMaxLimitLevel()) }
@@ -426,6 +429,36 @@ fun ChargeScreen(
                                     refreshSnapshot()
                                 },
                             )
+                            if (boostSupported) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                                TouchSwitchRow(
+                                    title = "Charge Boost (Fast Mode)",
+                                    summary = if (ChargeController.isBoostHotGated()) {
+                                        "Paused — battery above 42°C (resumes at 40°C)"
+                                    } else {
+                                        "Enable wired fastcharge_mode with 42°C thermal guard"
+                                    },
+                                    checked = boostEnabled,
+                                    icon = Icons.Rounded.Bolt,
+                                    onCheckedChange = { enabled ->
+                                        boostEnabled = enabled
+                                        ChargeController.setChargeBoostEnabled(context, enabled)
+                                        refreshSnapshot()
+                                    },
+                                )
+                                if (boostEnabled) {
+                                    TouchSwitchRow(
+                                        title = "Force charger verification",
+                                        summary = "Write pd_verifed=1 if fastcharge_mode stays inactive (use with caution)",
+                                        checked = boostForceAuth,
+                                        onCheckedChange = { enabled ->
+                                            boostForceAuth = enabled
+                                            ChargeController.setBoostForceAuthEnabled(context, enabled)
+                                            refreshSnapshot()
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
 

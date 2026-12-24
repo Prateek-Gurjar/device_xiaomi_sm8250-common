@@ -35,10 +35,15 @@ object ChargeController {
     const val NODE_CHARGE_LIMIT = "/sys/class/power_supply/battery/charge_control_limit"
     const val NODE_CHARGE_LIMIT_MAX = "/sys/class/power_supply/battery/charge_control_limit_max"
     const val NODE_INPUT_SUSPEND = "/sys/class/power_supply/battery/input_suspend"
+    const val NODE_FASTCHARGE_MODE = "/sys/class/power_supply/usb/fastcharge_mode"
+    const val NODE_PD_VERIFIED = "/sys/class/power_supply/usb/pd_verifed"
+    const val NODE_CHARGER_TEMP = "/sys/class/thermal/thermal_message/charger_temp"
 
     // SharedPreferences keys (single source of truth across UI, services, and QS tiles)
     const val PREF_LIMIT_ENABLED = "turbo_limit_enabled"
     const val PREF_LIMIT_LEVEL = "turbo_limit_level"
+    const val PREF_BOOST_ENABLED = "charge_boost_enabled"
+    const val PREF_BOOST_FORCE_AUTH = "charge_boost_force_auth"
     const val PREF_BYPASS_ENABLED = "bypass_charge"
     const val PREF_BYPASS_MAX_TEMP_C = "bypass_max_temp_c"
     const val PREF_BYPASS_MIN_LEVEL = "bypass_min_level"
@@ -83,6 +88,12 @@ object ChargeController {
     @Volatile
     private var inGameApp = false
 
+    @Volatile
+    private var boostHotLockout = false
+
+    private const val BOOST_TEMP_HOT_C = 42f
+    private const val BOOST_TEMP_RESUME_C = 40f
+
     data class SafetyStatus(
         val safe: Boolean,
         val plugged: Boolean,
@@ -103,6 +114,34 @@ object ChargeController {
     @JvmStatic
     fun isBypassSupported(): Boolean =
         FileUtils.isFileReadable(NODE_INPUT_SUSPEND) && FileUtils.isFileWritable(NODE_INPUT_SUSPEND)
+
+    @JvmStatic
+    fun isChargeBoostSupported(): Boolean =
+        FileUtils.fileExists(NODE_FASTCHARGE_MODE) || FileUtils.fileExists(NODE_CHARGER_TEMP)
+
+    @JvmStatic
+    fun isChargeBoostEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_BOOST_ENABLED, false)
+
+    @JvmStatic
+    fun setChargeBoostEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_BOOST_ENABLED, enabled).apply()
+        applyAsync(context)
+        syncService(context)
+    }
+
+    @JvmStatic
+    fun isBoostForceAuthEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_BOOST_FORCE_AUTH, false)
+
+    @JvmStatic
+    fun setBoostForceAuthEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_BOOST_FORCE_AUTH, enabled).apply()
+        applyAsync(context)
+    }
+
+    @JvmStatic
+    fun isBoostHotGated(): Boolean = boostHotLockout
 
     @JvmStatic
     fun getMaxLimitLevel(): Int {
@@ -343,6 +382,30 @@ object ChargeController {
             }
         }
 
+        // 3. Charge Boost (fastcharge_mode / charger_temp / optional pd_verifed) with 42°C guard
+        if (isChargeBoostSupported()) {
+            val tempC = readBatteryTempC(appContext)
+            if (tempC >= BOOST_TEMP_HOT_C) boostHotLockout = true
+            else if (tempC <= BOOST_TEMP_RESUME_C) boostHotLockout = false
+
+            val boostOn = isChargeBoostEnabled(appContext) && !boostHotLockout &&
+                isChargerConnected(appContext) && !isNodeBypassEnabled()
+            if (FileUtils.fileExists(NODE_FASTCHARGE_MODE) && FileUtils.isFileWritable(NODE_FASTCHARGE_MODE)) {
+                FileUtils.writeLine(NODE_FASTCHARGE_MODE, if (boostOn) "1" else "0")
+            }
+            if (FileUtils.fileExists(NODE_CHARGER_TEMP) && FileUtils.isFileWritable(NODE_CHARGER_TEMP)) {
+                FileUtils.writeLine(NODE_CHARGER_TEMP, if (boostOn) "8" else "0")
+            }
+            if (boostOn && isBoostForceAuthEnabled(appContext) &&
+                FileUtils.fileExists(NODE_PD_VERIFIED) && FileUtils.isFileWritable(NODE_PD_VERIFIED)
+            ) {
+                val curMode = FileUtils.readOneLine(NODE_FASTCHARGE_MODE)?.trim()
+                if (curMode != "1") {
+                    FileUtils.writeLine(NODE_PD_VERIFIED, "1")
+                }
+            }
+        }
+
         return ok
     }
 
@@ -392,6 +455,7 @@ object ChargeController {
         val appContext = context.applicationContext
         val intent = Intent(appContext, ChargeControlService::class.java)
         val needed = (isChargeLimitSupported() && isLimitEnabled(appContext)) ||
+            (isChargeBoostSupported() && isChargeBoostEnabled(appContext)) ||
             (isBypassSupported() && (
                 isBypassWanted(appContext) ||
                     isBypassAutoLimitEnabled(appContext) ||
