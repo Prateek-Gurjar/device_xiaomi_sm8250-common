@@ -35,6 +35,11 @@
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES"/>
     <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS_FULL" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <uses-feature
+        android:name="android.hardware.sensor.proximity"
+        android:required="false" />
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -609,6 +614,46 @@
             <meta-data
                 android:name="com.android.settings.icon"
                 android:resource="@drawable/charger_24px" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
+        </activity>
+
+        <!-- Battery-friendly Pocket Mode -->
+        <service
+            android:name=".pocket.PocketModeService"
+            android:exported="false" />
+
+        <service
+            android:name=".pocket.PocketModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_pocket_mode"
+            android:label="@string/pocket_mode_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".pocket.PocketModeActivity"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
+            android:label="@string/pocket_mode_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/pocket_mode_summary" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_pocket_mode" />
             <meta-data
                 android:name="com.android.settings.icon_tintable"
                 android:value="true" />

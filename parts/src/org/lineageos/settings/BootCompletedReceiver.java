@@ -39,6 +39,7 @@ import org.lineageos.settings.powertools.PowerToolsManager;
 import org.lineageos.settings.kcal.KcalSettings;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.display.ColorService;
+import org.lineageos.settings.pocket.PocketModePrefs;
 import org.lineageos.settings.refreshrate.RefreshUtils;
 import org.lineageos.settings.saturation.SaturationController;
 import org.lineageos.settings.touch.TouchControlCoordinator;
@@ -68,6 +69,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         ChargeController.syncService(context);
         PowerToolsManager.applyOnBoot(context);
         ColorService.startService(context);
+        PocketModePrefs.syncService(context);
         SaturationController.restoreOnBoot(context);
         FileUtils.enableService(context);
         overrideHdrTypes(context);

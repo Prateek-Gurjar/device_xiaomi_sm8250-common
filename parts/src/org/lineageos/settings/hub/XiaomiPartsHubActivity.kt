@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhonelinkLock
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Thermostat
@@ -75,6 +76,7 @@ import org.lineageos.settings.dirac.DiracActivity
 import org.lineageos.settings.display.DcDimmingSettingsActivity
 import org.lineageos.settings.hbm.HBMActivity
 import org.lineageos.settings.kcal.KcalActivity
+import org.lineageos.settings.pocket.PocketModeActivity
 import org.lineageos.settings.powertools.PowerToolsActivity
 import org.lineageos.settings.refreshrate.RefreshActivity
 import org.lineageos.settings.resolution.SmartResolutionActivity
@@ -150,6 +152,7 @@ private fun XiaomiPartsHubScreen(
         HubItem("Dirac Sound Enhancer", "Audio presets, EQ & Hi-Fi enhancements", Icons.Rounded.Headphones, Color(0xFF26A69A), DiracActivity::class.java),
         HubItem("Clear Speaker", "Play cleaning tone to eject dust/water", Icons.Rounded.Speaker, Color(0xFF8D6E63), ClearSpeakerActivity::class.java),
         HubItem("Power-off Alarm", "Opt-in wake before alarm when off", Icons.Rounded.Alarm, Color(0xFF546E7A), PowerOffAlarmActivity::class.java),
+        HubItem("Pocket Mode", "Prevent accidental lockscreen touches in pocket", Icons.Rounded.PhonelinkLock, Color(0xFF26A69A), PocketModeActivity::class.java),
     )
 
     Scaffold(

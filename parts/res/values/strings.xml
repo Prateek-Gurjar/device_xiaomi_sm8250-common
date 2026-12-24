@@ -426,4 +426,25 @@
     <string name="battery_specs_title">Battery info</string>
     <string name="battery_health_unavailable">Unavailable</string>
     <string name="battery_open_charge_control">Adjust charge speed limit or bypass charging</string>
+
+    <!-- Battery-friendly Pocket Mode -->
+    <string name="pocket_mode_title">Pocket mode</string>
+    <string name="pocket_mode_summary">Battery-friendly accidental touch protection on lockscreen</string>
+    <string name="pocket_mode_enable_title">Enable pocket mode</string>
+    <string name="pocket_mode_enable_summary">Check the proximity sensor only while awake and locked, turning the screen off when covered</string>
+    <string name="pocket_mode_status_active">Active on lockscreen</string>
+    <string name="pocket_mode_unavailable">Proximity sensor is not available on this device.</string>
+    <string name="pocket_mode_unavailable_short">Unavailable</string>
+    <string name="pocket_mode_sensor_title">Sensor filtering</string>
+    <string name="pocket_mode_sensor_summary">Reduce spurious screen-offs on virtual proximity sensors</string>
+    <string name="pocket_mode_debounce_title">Debounce NEAR events</string>
+    <string name="pocket_mode_debounce_summary">Require the sensor to remain covered briefly before sleeping</string>
+    <string name="pocket_mode_debounce_delay">Confirmation delay</string>
+    <string name="pocket_mode_guards_title">Safety guards</string>
+    <string name="pocket_mode_guards_summary">Never sleep during calls or right before alarms</string>
+    <string name="pocket_mode_call_guard_title">Pause during calls</string>
+    <string name="pocket_mode_call_guard_summary">Let the dialer manage proximity while ringing or in a call</string>
+    <string name="pocket_mode_alarm_guard_title">Pause near alarms</string>
+    <string name="pocket_mode_alarm_guard_summary">Do not sleep within 60 seconds of a scheduled alarm clock</string>
+    <string name="pocket_mode_info">Unlike always-on pocket mode, this only monitors the proximity sensor while the screen is on and locked, preserving deep sleep and battery life. If the screen sleeps briefly right after pulling the phone out, it resets automatically after 15 seconds or unlock.</string>
 </resources>
