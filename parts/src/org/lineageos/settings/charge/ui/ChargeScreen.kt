@@ -143,6 +143,9 @@ fun ChargeScreen(
     var maxLevel by remember { mutableIntStateOf(ChargeController.getMaxLimitLevel()) }
 
     var bypassWanted by remember { mutableStateOf(ChargeController.isBypassWanted(context)) }
+    var bypassAutoLimit by remember { mutableStateOf(ChargeController.isBypassAutoLimitEnabled(context)) }
+    var bypassLimitPct by remember { mutableIntStateOf(ChargeController.getBypassLimitPercent(context)) }
+    var bypassAutoGames by remember { mutableStateOf(ChargeController.isBypassAutoGamesEnabled(context)) }
     var bypassMaxTemp by remember { mutableIntStateOf(ChargeController.getBypassMaxTempC(context)) }
     var bypassMinLevel by remember { mutableIntStateOf(ChargeController.getBypassMinLevel(context)) }
     var safetyStatus by remember { mutableStateOf(ChargeController.checkBypassSafety(context)) }
@@ -653,6 +656,46 @@ fun ChargeScreen(
                                     warning = safetyStatus.capacity < safetyStatus.minCapacity,
                                 )
                             }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            TouchSwitchRow(
+                                title = "Auto-bypass at charge limit",
+                                summary = "Stop charging at $bypassLimitPct% and hold with 5% hysteresis",
+                                checked = bypassAutoLimit,
+                                enabled = bypassSupported,
+                                onCheckedChange = {
+                                    bypassAutoLimit = it
+                                    ChargeController.setBypassAutoLimitEnabled(context, it)
+                                    refreshSnapshot()
+                                },
+                            )
+                            if (bypassAutoLimit) {
+                                TouchSliderRow(
+                                    title = "Target charge limit",
+                                    summary = "Engage bypass at $bypassLimitPct%, resume below ${bypassLimitPct - 5}%",
+                                    value = bypassLimitPct,
+                                    min = 60,
+                                    max = 95,
+                                    defaultValue = ChargeController.DEFAULT_AUTO_LIMIT_PCT,
+                                    enabled = bypassSupported,
+                                    onValueChange = { v ->
+                                        bypassLimitPct = v
+                                        ChargeController.setBypassLimitPercent(context, v)
+                                        refreshSnapshot()
+                                    },
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            TouchSwitchRow(
+                                title = "Auto-bypass in games",
+                                summary = "Reduce heat by bypassing battery while a game is in foreground",
+                                checked = bypassAutoGames,
+                                enabled = bypassSupported,
+                                onCheckedChange = {
+                                    bypassAutoGames = it
+                                    ChargeController.setBypassAutoGamesEnabled(context, it)
+                                    refreshSnapshot()
+                                },
+                            )
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                             TouchSliderRow(
                                 title = stringResource(R.string.charge_bypass_max_temp_title),

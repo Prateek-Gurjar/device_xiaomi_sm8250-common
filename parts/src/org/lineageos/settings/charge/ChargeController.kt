@@ -42,6 +42,12 @@ object ChargeController {
     const val PREF_BYPASS_ENABLED = "bypass_charge"
     const val PREF_BYPASS_MAX_TEMP_C = "bypass_max_temp_c"
     const val PREF_BYPASS_MIN_LEVEL = "bypass_min_level"
+    const val PREF_BYPASS_AUTO_LIMIT = "bypass_auto_limit_enabled"
+    const val PREF_BYPASS_LIMIT_PCT = "bypass_auto_limit_pct"
+    const val PREF_BYPASS_AUTO_GAMES = "bypass_auto_games"
+
+    const val DEFAULT_AUTO_LIMIT_PCT = 80
+    private const val AUTO_LIMIT_HYSTERESIS = 5
 
     // Curated presets matched to munch-sm8250.dtsi qcom,thermal-fcc-pps-bq
     const val LEVEL_TURBO_67W = 0       // 12.4A
@@ -70,6 +76,12 @@ object ChargeController {
 
     @Volatile
     private var highTempLockout = false
+
+    @Volatile
+    private var autoLimitTripped = false
+
+    @Volatile
+    private var inGameApp = false
 
     data class SafetyStatus(
         val safe: Boolean,
@@ -143,6 +155,52 @@ object ChargeController {
     @JvmStatic
     fun getBypassMinLevel(context: Context): Int =
         prefs(context).getInt(PREF_BYPASS_MIN_LEVEL, DEFAULT_MIN_BYPASS_LEVEL).coerceIn(10, 80)
+
+    @JvmStatic
+    fun isBypassAutoLimitEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_BYPASS_AUTO_LIMIT, false)
+
+    @JvmStatic
+    fun setBypassAutoLimitEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_BYPASS_AUTO_LIMIT, enabled).apply()
+        if (!enabled) autoLimitTripped = false
+        applyAsync(context)
+        syncService(context)
+    }
+
+    @JvmStatic
+    fun getBypassLimitPercent(context: Context): Int =
+        prefs(context).getInt(PREF_BYPASS_LIMIT_PCT, DEFAULT_AUTO_LIMIT_PCT).coerceIn(60, 95)
+
+    @JvmStatic
+    fun setBypassLimitPercent(context: Context, pct: Int) {
+        prefs(context).edit().putInt(PREF_BYPASS_LIMIT_PCT, pct.coerceIn(60, 95)).apply()
+        applyAsync(context)
+    }
+
+    @JvmStatic
+    fun isBypassAutoGamesEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_BYPASS_AUTO_GAMES, false)
+
+    @JvmStatic
+    fun setBypassAutoGamesEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_BYPASS_AUTO_GAMES, enabled).apply()
+        if (!enabled) inGameApp = false
+        applyAsync(context)
+        syncService(context)
+    }
+
+    @JvmStatic
+    fun setForegroundIsGame(context: Context, isGame: Boolean) {
+        if (inGameApp == isGame) return
+        inGameApp = isGame
+        if (isBypassAutoGamesEnabled(context)) {
+            applyAsync(context)
+        }
+    }
+
+    @JvmStatic
+    fun isBypassAutoActive(): Boolean = autoLimitTripped || inGameApp
 
     @JvmStatic
     fun setBypassMaxTempC(context: Context, tempC: Int) {
@@ -253,9 +311,20 @@ object ChargeController {
         val appContext = context.applicationContext
         var ok = true
 
-        // 1. Bypass charging (input_suspend) with safety gates
+        // 1. Bypass charging (input_suspend) with manual + auto-limit + game auto-bypass & safety gates
         if (isBypassSupported()) {
-            val wantBypass = isBypassWanted(appContext)
+            val cap = readBatteryCapacity(appContext)
+            val autoLimitOn = isBypassAutoLimitEnabled(appContext)
+            val limitPct = getBypassLimitPercent(appContext)
+            if (autoLimitOn) {
+                if (cap >= limitPct) autoLimitTripped = true
+                else if (cap <= limitPct - AUTO_LIMIT_HYSTERESIS) autoLimitTripped = false
+            } else {
+                autoLimitTripped = false
+            }
+
+            val autoGameTrigger = isBypassAutoGamesEnabled(appContext) && inGameApp
+            val wantBypass = isBypassWanted(appContext) || autoLimitTripped || autoGameTrigger
             val shouldEngage = wantBypass && checkBypassSafety(appContext).safe
             val currentBypass = isNodeBypassEnabled()
             if (shouldEngage != currentBypass) {
@@ -288,6 +357,7 @@ object ChargeController {
     fun onPowerDisconnected(context: Context) {
         lowBatteryLockout = false
         highTempLockout = false
+        autoLimitTripped = false
         ioExecutor.execute {
             if (isBypassSupported() && isNodeBypassEnabled()) {
                 FileUtils.writeLine(NODE_INPUT_SUSPEND, "0")
@@ -322,7 +392,11 @@ object ChargeController {
         val appContext = context.applicationContext
         val intent = Intent(appContext, ChargeControlService::class.java)
         val needed = (isChargeLimitSupported() && isLimitEnabled(appContext)) ||
-            (isBypassSupported() && isBypassWanted(appContext))
+            (isBypassSupported() && (
+                isBypassWanted(appContext) ||
+                    isBypassAutoLimitEnabled(appContext) ||
+                    isBypassAutoGamesEnabled(appContext)
+                ))
         if (needed) {
             runCatching { appContext.startServiceAsUser(intent, UserHandle.CURRENT) }
                 .onFailure { Log.w(TAG, "Failed to start ChargeControlService", it) }
