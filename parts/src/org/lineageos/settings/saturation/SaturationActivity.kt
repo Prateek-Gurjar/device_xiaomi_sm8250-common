@@ -73,13 +73,13 @@ class SaturationActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var amoledBlack by remember { mutableStateOf(TouchPrefs.isAmoledBlack(this)) }
+            var amoledBlack by remember { mutableStateOf(TouchPrefs.isAmoledBlackEnabled(this)) }
             TouchControlTheme(amoledBlack = amoledBlack) {
                 SaturationScreen(
                     amoledBlack = amoledBlack,
                     onToggleAmoled = {
                         amoledBlack = it
-                        TouchPrefs.setAmoledBlack(this, it)
+                        TouchPrefs.setAmoledBlackEnabled(this, it)
                     },
                     onBack = { finish() },
                 )
