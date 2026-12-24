@@ -732,15 +732,49 @@ fun ThermalScreen(
                         val code = ThermalUtils.getProfileCode(state)
                         val confFile = ThermalMapResolver.getConfigFileForState(state)
 
+                        var pendingHotProfile by remember { mutableStateOf<Int?>(null) }
+                        if (pendingHotProfile != null) {
+                            val targetState = pendingHotProfile!!
+                            val targetName = stringResource(ThermalUtils.getProfileNameRes(targetState))
+                            AlertDialog(
+                                onDismissRequest = { pendingHotProfile = null },
+                                title = { Text("Apply $targetName globally?") },
+                                text = {
+                                    Text(
+                                        "This raises thermal limits for the entire system (driven by board & battery skin sensors) and can noticeably increase heat and battery drain.",
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            pendingHotProfile = null
+                                            globalProfile = targetState
+                                            thermalUtils.globalProfile = targetState
+                                            refreshTelemetry()
+                                        },
+                                    ) { Text("Apply") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { pendingHotProfile = null }) { Text("Cancel") }
+                                },
+                            )
+                        }
+                        val isHotProfile = state == ThermalUtils.STATE_BENCHMARK ||
+                            state == ThermalUtils.STATE_HEAVY_GAMING ||
+                            state == ThermalUtils.STATE_PERFORMANCE
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .expressiveBounce(0.98f)
                                 .clip(RoundedCornerShape(22.dp))
                                 .clickable {
-                                    globalProfile = state
-                                    thermalUtils.globalProfile = state
-                                    refreshTelemetry()
+                                    if (isHotProfile && globalProfile != state) {
+                                        pendingHotProfile = state
+                                    } else {
+                                        globalProfile = state
+                                        thermalUtils.globalProfile = state
+                                        refreshTelemetry()
+                                    }
                                 },
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
