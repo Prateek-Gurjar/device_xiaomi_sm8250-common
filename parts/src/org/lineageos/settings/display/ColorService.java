@@ -18,6 +18,7 @@ import android.database.ContentObserver;
 import android.hardware.display.AmbientDisplayConfiguration;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings;
@@ -29,7 +30,7 @@ import java.util.Map;
 
 public class ColorService extends Service {
     private static final String TAG = "ColorService";
-    private static final boolean DEBUG = true;
+    private static final boolean DEBUG = false;
 
     public static final String DISP_PARAM_NODE = "/sys/class/drm/card0-DSI-1/disp_param";
     public static final String DISPPARAM_GIR_OFF = "0xf0000000";
@@ -51,7 +52,7 @@ public class ColorService extends Service {
         267 /* expert-srgb */, new DfParams(DfWrapper.FEATURE_EXPERT, 3, 0)
     );
 
-    private Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
     private AmbientDisplayConfiguration mAmbientConfig;
     private boolean mIsDozing;
     private int mLastAppliedColorMode = -1;
@@ -104,7 +105,7 @@ public class ColorService extends Service {
                     false, mSettingObserver, UserHandle.USER_CURRENT);
         IntentFilter screenStateFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
         screenStateFilter.addAction(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(mScreenStateReceiver, screenStateFilter);
+        registerReceiver(mScreenStateReceiver, screenStateFilter, Context.RECEIVER_NOT_EXPORTED);
 
         // Ensure legacy display_color_adjustment is reset so it does not conflict with DisplayFeature PCC
         final String adj = Settings.System.getStringForUser(getContentResolver(),
@@ -127,8 +128,12 @@ public class ColorService extends Service {
     @Override
     public void onDestroy() {
         dlog("onDestroy");
+        mHandler.removeCallbacksAndMessages(null);
         getContentResolver().unregisterContentObserver(mSettingObserver);
-        unregisterReceiver(mScreenStateReceiver);
+        try {
+            unregisterReceiver(mScreenStateReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
         super.onDestroy();
     }
 
