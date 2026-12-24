@@ -121,6 +121,15 @@ object SmartResolutionUtils {
         return true
     }
 
+    @JvmStatic
+    fun forgetPackage(context: Context, packageName: String) {
+        if (packageName.isEmpty()) return
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_PREFIX + packageName)
+            .apply()
+    }
+
     fun resetAll(context: Context): Int {
         val scaled = getScaledApps(context).keys.toList()
         var resetCount = 0
