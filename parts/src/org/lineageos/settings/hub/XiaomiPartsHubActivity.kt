@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BrightnessHigh
@@ -74,6 +75,7 @@ import org.lineageos.settings.hbm.HBMActivity
 import org.lineageos.settings.kcal.KcalActivity
 import org.lineageos.settings.powertools.PowerToolsActivity
 import org.lineageos.settings.refreshrate.RefreshActivity
+import org.lineageos.settings.resolution.SmartResolutionActivity
 import org.lineageos.settings.saturation.SaturationActivity
 import org.lineageos.settings.speaker.ClearSpeakerActivity
 import org.lineageos.settings.thermal.ThermalActivity
@@ -135,6 +137,7 @@ private fun XiaomiPartsHubScreen(
     )
     val display = listOf(
         HubItem("Per-app Refresh Rate", "Dynamic 60 / 120 Hz & landscape rules", Icons.Rounded.Tune, Color(0xFF26C6DA), RefreshActivity::class.java),
+        HubItem("Smart Resolution", "Per-app downscaling via PlatformCompat", Icons.Rounded.AspectRatio, Color(0xFF7E57C2), SmartResolutionActivity::class.java),
         HubItem("Color Calibration (KCAL)", "RGB, saturation, contrast & hue tuning", Icons.Rounded.ColorLens, Color(0xFFFFA726), KcalActivity::class.java),
         HubItem("Saturation", "Adjust display color saturation", Icons.Rounded.Palette, Color(0xFFEC407A), SaturationActivity::class.java),
         HubItem("DC Dimming", "Reduce OLED flicker at low brightness", Icons.Rounded.Contrast, Color(0xFF5C6BC0), DcDimmingSettingsActivity::class.java),

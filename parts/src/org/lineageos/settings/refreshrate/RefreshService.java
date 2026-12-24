@@ -20,6 +20,8 @@ import android.content.res.Configuration;
 import android.os.IBinder;
 import android.os.RemoteException;
 
+import org.lineageos.settings.resolution.SmartResolutionUtils;
+
 public class RefreshService extends Service {
 
     private String mCurrentApp = "";
@@ -123,7 +125,9 @@ public class RefreshService extends Service {
             if (info == null || info.topActivity == null) return;
             String pkg = info.topActivity.getPackageName();
             if (pkg != null && !pkg.equals(mCurrentApp) && !"com.android.systemui".equals(pkg)) {
+                String prevApp = mCurrentApp;
                 mCurrentApp = pkg;
+                SmartResolutionUtils.onForegroundAppChanged(this, prevApp, pkg);
                 applyCurrent();
             }
         } catch (Exception ignored) {
