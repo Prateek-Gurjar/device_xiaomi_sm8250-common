@@ -425,6 +425,34 @@
                 android:resource="@string/clear_speaker_summary" />
         </activity>
 
+        <!-- Unified XiaomiParts Hub -->
+        <activity
+            android:name=".hub.XiaomiPartsHubActivity"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
+            android:label="Xiaomi Parts"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.system" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:value="Touch, thermal, charging, power tools &amp; display controls" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="-300" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_settings_thermal" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
+        </activity>
+
         <!-- Power Tools & Live Monitor -->
         <activity
             android:name=".powertools.PowerToolsActivity"
