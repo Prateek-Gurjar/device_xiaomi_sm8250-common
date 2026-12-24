@@ -219,8 +219,6 @@ on boot
     # default country code
     setprop ro.boot.wificountrycode 00
 
-    write /sys/block/sda/queue/wbt_lat_usec 75000
-
     # VPP tuning
     chown system system /mnt/vendor/persist/vpp/tunings.txt
     chmod 0666 /mnt/vendor/persist/vpp/tunings.txt
