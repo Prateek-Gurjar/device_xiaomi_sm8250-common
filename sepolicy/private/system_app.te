@@ -1,2 +1,5 @@
 # Allow IFAAService access to Mlipay HAL
 hal_client_domain(system_app, hal_mlipay)
+
+# settingsdebug.instant.packages
+get_prop(system_app, settingslib_prop)
