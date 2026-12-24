@@ -413,6 +413,7 @@
     <string name="powertools_hud_summary">Draggable compact overlay showing real-time hardware stats</string>
     <string name="powertools_hud_enable">Show Live Monitor overlay</string>
     <string name="powertools_hud_enable_summary">Keep a live CPU/GPU/temp/power pill visible over any app</string>
+    <string name="powerprofile_tile_label">Power Profile</string>
 
     <!-- Battery Health & Stats -->
     <string name="battery_health_title">Battery Health &amp; Stats</string>

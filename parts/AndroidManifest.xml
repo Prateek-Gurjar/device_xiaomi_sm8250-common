@@ -486,6 +486,17 @@
             android:name=".powertools.PowerToolsAutoBatteryService"
             android:exported="false" />
 
+        <service
+            android:name=".powertools.PowerProfileTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_settings_thermal"
+            android:label="@string/powerprofile_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Xiaomi Thermal Config Viewer -->
         <activity
             android:name=".thermaleditor.ThermalConfigViewerActivity"

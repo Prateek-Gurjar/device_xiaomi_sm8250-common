@@ -154,6 +154,25 @@ on property:sys.parts.cpu.prime.max_frequency=*
 on property:sys.parts.cpu.prime.governor=*
     write /sys/devices/system/cpu/cpufreq/policy7/scaling_governor ${sys.parts.cpu.prime.governor}
 
+# PowerTools Extended CPU tuning (SM8250 4.19)
+on property:sys.parts.cpu.prime_online=*
+    write /sys/devices/system/cpu/cpu7/online ${sys.parts.cpu.prime_online}
+
+on property:sys.parts.cpu.bg_cpuset=*
+    write /dev/cpuset/background/cpus ${sys.parts.cpu.bg_cpuset}
+
+on property:sys.parts.cpu.uclamp=battery
+    write /dev/cpuctl/top-app/cpu.uclamp.min 0
+    write /dev/cpuctl/top-app/cpu.uclamp.max 70
+
+on property:sys.parts.cpu.uclamp=default
+    write /dev/cpuctl/top-app/cpu.uclamp.min 0
+    write /dev/cpuctl/top-app/cpu.uclamp.max max
+
+on property:sys.parts.cpu.uclamp=performance
+    write /dev/cpuctl/top-app/cpu.uclamp.min 20
+    write /dev/cpuctl/top-app/cpu.uclamp.max max
+
 # PowerTools schedutil rate-limit profiles (SM8250 4.19)
 on property:sys.parts.cpu.schedutil_profile=battery
     write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 2000
@@ -188,12 +207,18 @@ on property:sys.parts.gpu.governor=*
     write /sys/class/kgsl/kgsl-3d0/devfreq/governor ${sys.parts.gpu.governor}
 on property:sys.parts.gpu.idle_timer=*
     write /sys/class/kgsl/kgsl-3d0/idle_timer ${sys.parts.gpu.idle_timer}
-on property:sys.parts.gpu.throttling=*
-    write /sys/class/kgsl/kgsl-3d0/throttling ${sys.parts.gpu.throttling}
+on property:sys.parts.gpu.thermal_pwrlevel=*
+    write /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel ${sys.parts.gpu.thermal_pwrlevel}
 on property:sys.parts.gpu.bus_split=*
     write /sys/class/kgsl/kgsl-3d0/bus_split ${sys.parts.gpu.bus_split}
-on property:sys.parts.gpu.force_no_nap=*
-    write /sys/class/kgsl/kgsl-3d0/force_no_nap ${sys.parts.gpu.force_no_nap}
+on property:sys.parts.gpu.no_nap=1
+    write /sys/class/kgsl/kgsl-3d0/force_no_nap 1
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 1
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 1
+on property:sys.parts.gpu.no_nap=0
+    write /sys/class/kgsl/kgsl-3d0/force_no_nap 0
+    write /sys/class/kgsl/kgsl-3d0/force_clk_on 0
+    write /sys/class/kgsl/kgsl-3d0/force_bus_on 0
 
 # PowerTools VM & ZRAM triggers
 on property:sys.parts.zram.apply=1
@@ -205,13 +230,46 @@ on property:sys.parts.vm.vfs_cache_pressure=*
     write /proc/sys/vm/vfs_cache_pressure ${sys.parts.vm.vfs_cache_pressure}
 on property:sys.parts.vm.page_cluster=*
     write /proc/sys/vm/page-cluster ${sys.parts.vm.page_cluster}
+on property:sys.parts.vm.dirty_ratio=*
+    write /proc/sys/vm/dirty_ratio ${sys.parts.vm.dirty_ratio}
+on property:sys.parts.vm.dirty_background_ratio=*
+    write /proc/sys/vm/dirty_background_ratio ${sys.parts.vm.dirty_background_ratio}
+on property:sys.parts.vm.watermark_scale=*
+    write /proc/sys/vm/watermark_scale_factor ${sys.parts.vm.watermark_scale}
+on property:sys.parts.vm.drop_caches=1
+    write /proc/sys/vm/drop_caches 3
+    setprop sys.parts.vm.drop_caches 0
 
-# PowerTools I/O & Network triggers
+# PowerTools I/O & Network triggers (all UFS LUNs)
 on property:sys.parts.io.scheduler=*
     write /sys/block/sda/queue/scheduler ${sys.parts.io.scheduler}
+    write /sys/block/sdb/queue/scheduler ${sys.parts.io.scheduler}
+    write /sys/block/sdc/queue/scheduler ${sys.parts.io.scheduler}
+    write /sys/block/sde/queue/scheduler ${sys.parts.io.scheduler}
+    write /sys/block/sdf/queue/scheduler ${sys.parts.io.scheduler}
 on property:sys.parts.io.read_ahead_kb=*
     write /sys/block/sda/queue/read_ahead_kb ${sys.parts.io.read_ahead_kb}
+    write /sys/block/sdb/queue/read_ahead_kb ${sys.parts.io.read_ahead_kb}
+    write /sys/block/sdc/queue/read_ahead_kb ${sys.parts.io.read_ahead_kb}
+    write /sys/block/sde/queue/read_ahead_kb ${sys.parts.io.read_ahead_kb}
+    write /sys/block/sdf/queue/read_ahead_kb ${sys.parts.io.read_ahead_kb}
+on property:sys.parts.io.iostats=*
+    write /sys/block/sda/queue/iostats ${sys.parts.io.iostats}
+    write /sys/block/sdb/queue/iostats ${sys.parts.io.iostats}
+    write /sys/block/sdc/queue/iostats ${sys.parts.io.iostats}
+    write /sys/block/sde/queue/iostats ${sys.parts.io.iostats}
+    write /sys/block/sdf/queue/iostats ${sys.parts.io.iostats}
+on property:sys.parts.io.add_random=*
+    write /sys/block/sda/queue/add_random ${sys.parts.io.add_random}
+    write /sys/block/sdb/queue/add_random ${sys.parts.io.add_random}
+    write /sys/block/sdc/queue/add_random ${sys.parts.io.add_random}
+    write /sys/block/sde/queue/add_random ${sys.parts.io.add_random}
+    write /sys/block/sdf/queue/add_random ${sys.parts.io.add_random}
 on property:sys.parts.net.tcp_congestion=*
     write /proc/sys/net/ipv4/tcp_congestion_control ${sys.parts.net.tcp_congestion}
+on property:sys.parts.net.qdisc=*
+    write /proc/sys/net/core/default_qdisc ${sys.parts.net.qdisc}
 on property:sys.parts.net.tcp_fastopen=*
     write /proc/sys/net/ipv4/tcp_fastopen ${sys.parts.net.tcp_fastopen}
+on property:sys.parts.net.tcp_ecn=*
+    write /proc/sys/net/ipv4/tcp_ecn ${sys.parts.net.tcp_ecn}
