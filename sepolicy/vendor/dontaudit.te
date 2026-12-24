@@ -2,3 +2,7 @@ dontaudit vendor_ims vendor_diag_device:chr_file rw_file_perms;
 
 # The sensors HAL tries the diagnostics device again and again. It works without it.
 dontaudit hal_sensors_default vendor_diag_device:chr_file rw_file_perms;
+
+# Silence benign boot-time probes
+dontaudit hal_audio_default debugfs:dir read;
+dontaudit hal_nfc_default vendor_default_prop:property_service set;
