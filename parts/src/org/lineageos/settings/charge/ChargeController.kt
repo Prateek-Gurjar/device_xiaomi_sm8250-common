@@ -50,6 +50,8 @@ object ChargeController {
     const val PREF_BYPASS_AUTO_LIMIT = "bypass_auto_limit_enabled"
     const val PREF_BYPASS_LIMIT_PCT = "bypass_auto_limit_pct"
     const val PREF_BYPASS_AUTO_GAMES = "bypass_auto_games"
+    const val PREF_BYPASS_PER_APP = "bypass_per_app_enabled"
+    const val PREF_BYPASS_APPS = "bypass_per_app_list"
 
     const val DEFAULT_AUTO_LIMIT_PCT = 80
     private const val AUTO_LIMIT_HYSTERESIS = 5
@@ -87,6 +89,9 @@ object ChargeController {
 
     @Volatile
     private var inGameApp = false
+
+    @Volatile
+    private var inBypassListedApp = false
 
     @Volatile
     private var boostHotLockout = false
@@ -239,7 +244,42 @@ object ChargeController {
     }
 
     @JvmStatic
-    fun isBypassAutoActive(): Boolean = autoLimitTripped || inGameApp
+    fun isBypassPerAppEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_BYPASS_PER_APP, false)
+
+    @JvmStatic
+    fun setBypassPerAppEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_BYPASS_PER_APP, enabled).apply()
+        if (!enabled) inBypassListedApp = false
+        applyAsync(context)
+        syncService(context)
+    }
+
+    @JvmStatic
+    fun getBypassApps(context: Context): Set<String> =
+        prefs(context).getStringSet(PREF_BYPASS_APPS, emptySet())?.toSet() ?: emptySet()
+
+    @JvmStatic
+    fun setBypassAppSelected(context: Context, packageName: String, selected: Boolean) {
+        val updated = getBypassApps(context).toMutableSet()
+        if (selected) updated.add(packageName) else updated.remove(packageName)
+        prefs(context).edit().putStringSet(PREF_BYPASS_APPS, updated).apply()
+        applyAsync(context)
+    }
+
+    @JvmStatic
+    fun setForegroundPackage(context: Context, pkg: String, isGame: Boolean) {
+        val listed = pkg in getBypassApps(context)
+        if (inGameApp == isGame && inBypassListedApp == listed) return
+        inGameApp = isGame
+        inBypassListedApp = listed
+        if (isBypassAutoGamesEnabled(context) || isBypassPerAppEnabled(context)) {
+            applyAsync(context)
+        }
+    }
+
+    @JvmStatic
+    fun isBypassAutoActive(): Boolean = autoLimitTripped || inGameApp || inBypassListedApp
 
     @JvmStatic
     fun setBypassMaxTempC(context: Context, tempC: Int) {
@@ -363,7 +403,8 @@ object ChargeController {
             }
 
             val autoGameTrigger = isBypassAutoGamesEnabled(appContext) && inGameApp
-            val wantBypass = isBypassWanted(appContext) || autoLimitTripped || autoGameTrigger
+            val perAppTrigger = isBypassPerAppEnabled(appContext) && inBypassListedApp
+            val wantBypass = isBypassWanted(appContext) || autoLimitTripped || autoGameTrigger || perAppTrigger
             val shouldEngage = wantBypass && checkBypassSafety(appContext).safe
             val currentBypass = isNodeBypassEnabled()
             if (shouldEngage != currentBypass) {
@@ -459,7 +500,8 @@ object ChargeController {
             (isBypassSupported() && (
                 isBypassWanted(appContext) ||
                     isBypassAutoLimitEnabled(appContext) ||
-                    isBypassAutoGamesEnabled(appContext)
+                    isBypassAutoGamesEnabled(appContext) ||
+                    isBypassPerAppEnabled(appContext)
                 ))
         if (needed) {
             runCatching { appContext.startServiceAsUser(intent, UserHandle.CURRENT) }

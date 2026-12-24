@@ -39,7 +39,7 @@ class ChargeControlService : Service() {
                 ai.category == ApplicationInfo.CATEGORY_GAME ||
                     (ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0
             }.getOrDefault(false)
-            ChargeController.setForegroundIsGame(this@ChargeControlService, isGame)
+            ChargeController.setForegroundPackage(this@ChargeControlService, pkg, isGame)
             BypassChargeTileService.updateTile(this@ChargeControlService)
         }
     }
@@ -53,6 +53,7 @@ class ChargeControlService : Service() {
                     if (ChargeController.isBypassWanted(context) ||
                         ChargeController.isBypassAutoLimitEnabled(context) ||
                         ChargeController.isBypassAutoGamesEnabled(context) ||
+                        ChargeController.isBypassPerAppEnabled(context) ||
                         ChargeController.isNodeBypassEnabled()
                     ) {
                         ChargeController.applyAsync(context)

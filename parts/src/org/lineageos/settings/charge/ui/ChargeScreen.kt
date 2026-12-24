@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.animation.AnimatedVisibility
@@ -63,6 +64,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -198,7 +200,7 @@ fun ChargeScreen(
             addAction(Intent.ACTION_POWER_CONNECTED)
             addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
-        context.registerReceiver(receiver, filter)
+        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         onDispose {
             runCatching { context.unregisterReceiver(receiver) }
             mainHandler.removeCallbacksAndMessages(null)
@@ -729,6 +731,73 @@ fun ChargeScreen(
                                     refreshSnapshot()
                                 },
                             )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            var perAppBypass by remember { mutableStateOf(ChargeController.isBypassPerAppEnabled(context)) }
+                            var bypassApps by remember { mutableStateOf(ChargeController.getBypassApps(context)) }
+                            var showBypassAppPicker by remember { mutableStateOf(false) }
+                            TouchSwitchRow(
+                                title = "Per-app bypass charging",
+                                summary = "${bypassApps.size} app(s) selected (tap button below to choose)",
+                                checked = perAppBypass,
+                                enabled = bypassSupported,
+                                onCheckedChange = {
+                                    perAppBypass = it
+                                    ChargeController.setBypassPerAppEnabled(context, it)
+                                    refreshSnapshot()
+                                },
+                            )
+                            if (perAppBypass) {
+                                TextButton(onClick = { showBypassAppPicker = true }) {
+                                    Text("Select apps (${bypassApps.size})")
+                                }
+                            }
+                            if (showBypassAppPicker) {
+                                val installableApps = remember {
+                                    val pm = context.packageManager
+                                    pm.getInstalledApplications(0)
+                                        .filter { (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 || pm.getLaunchIntentForPackage(it.packageName) != null }
+                                        .map { it.packageName to it.loadLabel(pm).toString() }
+                                        .sortedBy { it.second.lowercase(Locale.US) }
+                                }
+                                AlertDialog(
+                                    onDismissRequest = { showBypassAppPicker = false },
+                                    title = { Text("Per-app bypass apps") },
+                                    text = {
+                                        LazyColumn(modifier = Modifier.height(340.dp)) {
+                                            items(installableApps.size) { idx ->
+                                                val (pkg, label) = installableApps[idx]
+                                                val checked = pkg in bypassApps
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable {
+                                                            ChargeController.setBypassAppSelected(context, pkg, !checked)
+                                                            bypassApps = ChargeController.getBypassApps(context)
+                                                        }
+                                                        .padding(vertical = 4.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                ) {
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                        Text(pkg, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    }
+                                                    Checkbox(
+                                                        checked = checked,
+                                                        onCheckedChange = {
+                                                            ChargeController.setBypassAppSelected(context, pkg, it)
+                                                            bypassApps = ChargeController.getBypassApps(context)
+                                                        },
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    confirmButton = {
+                                        TextButton(onClick = { showBypassAppPicker = false }) { Text("Done") }
+                                    },
+                                )
+                            }
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                             TouchSliderRow(
                                 title = stringResource(R.string.charge_bypass_max_temp_title),
