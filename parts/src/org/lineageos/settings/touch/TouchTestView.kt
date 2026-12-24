@@ -10,12 +10,15 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 
 /**
  * Fullscreen live touch polling-rate analyzer with rolling waveform graph.
- * Tracks instant Hz (smoothed), peak Hz, 1-second average Hz, and raw sample count.
+ * Uses unbuffered dispatch + nanosecond median inter-report interval (inspired by
+ * PocoF3Releases/device_xiaomi_sm8250-common commit 3e35b2a) so dropped stationary
+ * scans do not skew the live polling readout downward.
  */
 class TouchTestView(context: Context) : View(context) {
 
@@ -58,13 +61,11 @@ class TouchTestView(context: Context) : View(context) {
     }
     private val graphPath = Path()
 
-    private val windowSamples = ArrayDeque<Long>()
-    private val recentDeltas = ArrayDeque<Long>()
+    private val windowSamplesNs = ArrayDeque<Long>()
     private val rateHistory = ArrayDeque<Int>()
 
-    private var lastSampleTime = 0L
-    private var instantRate = 0
-    private var avgRate = 0
+    private var medianRate = 0
+    private var eventCountRate = 0
     private var peakRate = 0
     private var totalSamples = 0L
     private var touchX = -1f
@@ -82,54 +83,66 @@ class TouchTestView(context: Context) : View(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 tracking = true
-                windowSamples.clear()
-                recentDeltas.clear()
-                lastSampleTime = 0L
-                consume(event.eventTime)
+                windowSamplesNs.clear()
+                // Request raw unbuffered pointer reports rather than display-rate-resampled batches.
+                requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_POINTER)
+                consumeNs(event.eventTimeNanos)
             }
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until event.historySize) {
-                    consume(event.getHistoricalEventTime(i))
+                    consumeNs(event.getHistoricalEventTimeNanos(i))
                 }
-                consume(event.eventTime)
+                consumeNs(event.eventTimeNanos)
             }
             MotionEvent.ACTION_UP,
             MotionEvent.ACTION_CANCEL -> tracking = false
         }
         touchX = event.x
         touchY = event.y
-        recompute(event.eventTime)
+        recompute(event.eventTimeNanos)
         invalidate()
         return true
     }
 
-    private fun consume(time: Long) {
+    private fun consumeNs(timeNs: Long) {
+        if (windowSamplesNs.isNotEmpty() && timeNs <= windowSamplesNs.last()) return
         totalSamples++
-        if (lastSampleTime in 1 until time) {
-            val delta = time - lastSampleTime
-            if (delta in MIN_DELTA_MS..MAX_DELTA_MS) {
-                recentDeltas.addLast(delta)
-                while (recentDeltas.size > SMOOTH_SAMPLES) recentDeltas.removeFirst()
-            }
-        }
-        lastSampleTime = time
-        windowSamples.addLast(time)
+        windowSamplesNs.addLast(timeNs)
     }
 
-    private fun recompute(now: Long) {
-        while (windowSamples.isNotEmpty() && now - windowSamples.first() > WINDOW_MS) {
-            windowSamples.removeFirst()
+    private fun recompute(nowNs: Long) {
+        while (windowSamplesNs.isNotEmpty() && nowNs - windowSamplesNs.first() > WINDOW_NS) {
+            windowSamplesNs.removeFirst()
         }
-        avgRate = windowSamples.size
-        val deltaSum = recentDeltas.sum()
-        instantRate = if (deltaSum > 0) (1000L * recentDeltas.size / deltaSum).toInt() else 0
-        if (tracking && instantRate > peakRate) {
-            peakRate = instantRate
+        eventCountRate = (windowSamplesNs.size * 2) // 500 ms window -> events/sec
+        medianRate = computeMedianRateHz(windowSamplesNs)
+        if (tracking && medianRate > peakRate) {
+            peakRate = medianRate
         }
-        if (tracking && instantRate > 0) {
-            rateHistory.addLast(instantRate)
+        if (tracking && medianRate > 0) {
+            rateHistory.addLast(medianRate)
             while (rateHistory.size > MAX_HISTORY) rateHistory.removeFirst()
         }
+    }
+
+    private fun computeMedianRateHz(samples: ArrayDeque<Long>): Int {
+        if (samples.size < 4) return 0
+        val deltas = LongArray(samples.size - 1)
+        var prev = samples.first()
+        var idx = 0
+        var first = true
+        for (t in samples) {
+            if (first) {
+                first = false
+                continue
+            }
+            deltas[idx++] = t - prev
+            prev = t
+        }
+        deltas.sort()
+        val medianDeltaNs = deltas[deltas.size / 2]
+        if (medianDeltaNs <= 0L) return 0
+        return (1_000_000_000L / medianDeltaNs).toInt().coerceIn(0, 2000)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -137,7 +150,6 @@ class TouchTestView(context: Context) : View(context) {
         val h = height.toFloat()
         canvas.drawRect(0f, 0f, w, h, bgPaint)
 
-        // Subtle grid lines
         val step = 56f * density
         var gx = step
         while (gx < w) {
@@ -150,25 +162,22 @@ class TouchTestView(context: Context) : View(context) {
             gy += step
         }
 
-        // Crosshair & touch ring
         if (tracking && touchX >= 0f) {
             canvas.drawLine(touchX, 0f, touchX, h, crossPaint)
             canvas.drawLine(0f, touchY, w, touchY, crossPaint)
             canvas.drawCircle(touchX, touchY, 26f * density, ringPaint)
         }
 
-        // Metrics header
         val pad = 24f * density
         val topBase = 138f * density
-        canvas.drawText("$instantRate Hz", pad, topBase, ratePaint)
+        canvas.drawText("$medianRate Hz", pad, topBase, ratePaint)
         canvas.drawText(
-            "Peak: $peakRate Hz   •   Avg (1s): $avgRate Hz   •   Samples: $totalSamples",
+            "Peak: $peakRate Hz   •   Raw: $eventCountRate/s   •   Samples: $totalSamples",
             pad,
             topBase + 30f * density,
             labelPaint,
         )
 
-        // Rolling sparkline graph
         val graphTop = h - 180f * density
         val graphBottom = h - 80f * density
         val graphHeight = graphBottom - graphTop
@@ -188,7 +197,7 @@ class TouchTestView(context: Context) : View(context) {
         }
 
         canvas.drawText(
-            if (tracking) "Keep dragging in circles for steady polling measurement" else "Touch and drag anywhere to measure live polling rate",
+            if (tracking) "Keep dragging smoothly (median inter-report interval)" else "Touch and drag anywhere to measure live polling rate",
             w / 2f,
             h - 38f * density,
             hintPaint,
@@ -196,10 +205,7 @@ class TouchTestView(context: Context) : View(context) {
     }
 
     companion object {
-        private const val WINDOW_MS = 1000L
-        private const val MIN_DELTA_MS = 1L
-        private const val MAX_DELTA_MS = 100L
-        private const val SMOOTH_SAMPLES = 8
+        private const val WINDOW_NS = 500_000_000L
         private const val MAX_HISTORY = 90
     }
 }
