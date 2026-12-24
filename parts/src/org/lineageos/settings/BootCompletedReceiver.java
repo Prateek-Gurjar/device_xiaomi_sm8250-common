@@ -33,6 +33,7 @@ import android.view.Display;
 import android.view.Display.HdrCapabilities;
 import androidx.preference.PreferenceManager;
 
+import org.lineageos.settings.charge.ChargeController;
 import org.lineageos.settings.dirac.DiracUtils;
 import org.lineageos.settings.kcal.KcalSettings;
 import org.lineageos.settings.thermal.ThermalUtils;
@@ -62,6 +63,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         RefreshUtils.startService(context);
         VppUtils.startService(context);
         TouchControlCoordinator.syncService(context);
+        ChargeController.syncService(context);
         ColorService.startService(context);
         FileUtils.enableService(context);
         overrideHdrTypes(context);

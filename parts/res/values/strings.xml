@@ -319,12 +319,52 @@
     <string name="dc_dimming_enable_summary">Reduces eye strain in low light conditions</string>
     <string name="dc_dimming_enable_summary_not_supported">DC Dimming is currently not supported by the kernel</string>
 
-    <!-- Charge bypass strings -->
+    <!-- Charge Control (Speed Limit & Bypass) -->
+    <string name="charge_hub_title">Charging Control</string>
+    <string name="charge_hub_subtitle">Charge speed limit, bypass charging &amp; live power</string>
+    <string name="charge_hub_summary">Limit charging speed, enable bypass charging, and monitor live wattage</string>
+    <string name="charge_tab_speed">Speed</string>
+    <string name="charge_tab_bypass">Bypass</string>
+    <string name="charge_tab_status">Status</string>
+
+    <string name="charge_speed_title">Charge speed limit</string>
+    <string name="charge_speed_summary">Control fast charging current using kernel thermal mitigation levels</string>
+    <string name="charge_speed_enable_title">Enable speed limit</string>
+    <string name="charge_speed_enable_summary">Apply your chosen charging power limit whenever a charger is connected</string>
+    <string name="charge_speed_unavailable">Charge speed limit node (charge_control_limit) is not writable on this kernel.</string>
+    <string name="charge_speed_unavailable_short">Unavailable</string>
+    <string name="charge_speed_tile_title">Charge Speed</string>
+    <string name="charge_presets_title">Speed presets (POCO F4 67W PPS)</string>
+    <string name="charge_preset_cool_title">18W Cool</string>
+    <string name="charge_preset_cool_summary">Lower heat and battery wear for overnight or light charging</string>
+    <string name="charge_preset_balanced_title">33W Balanced</string>
+    <string name="charge_preset_balanced_summary">Fast everyday charging with moderate thermals</string>
+    <string name="charge_preset_turbo_title">67W Turbo</string>
+    <string name="charge_preset_turbo_summary">Maximum stock fast-charge speed (no extra limit)</string>
+    <string name="charge_preset_turbo_short">67W</string>
+    <string name="charge_custom_level_title">Custom limit level</string>
+    <string name="charge_custom_level_summary">Estimated PPS cap: %1$s (%2$s)</string>
+    <string name="charge_speed_footer_note">On Qualcomm SMB5/PPS charging (POCO F4), the kernel applies changes only while USB power is connected and takes ~3 seconds to settle during PPS fast charging. Note: mi_thermald may still throttle further if battery temperature rises.</string>
+
     <string name="charge_bypass_title">Bypass charging</string>
-    <string name="charge_bypass_summary">Enable direct charging, bypassing battery</string>
-    <string name="charge_bypass_warning">Warning: Bypass charging may cause increased device temperature or battery damage. Use with caution.</string>
+    <string name="charge_bypass_enable_title">Enable bypass charging</string>
+    <string name="charge_bypass_summary">Pause battery charging and power the device directly from the charger</string>
+    <string name="charge_bypass_warning">Warning: Bypass charging pauses battery charging while keeping USB power active. It automatically disables when unplugged or if safety limits are exceeded.</string>
     <string name="charge_bypass_unavailable">Bypass charging is not supported on this device</string>
     <string name="charge_bypass_safety_failed">Cannot enable bypass charging: %s</string>
+    <string name="charge_safety_title">Safety protection</string>
+    <string name="charge_bypass_max_temp_title">Max battery temperature</string>
+    <string name="charge_bypass_max_temp_summary">Auto-disable bypass if battery reaches this temperature</string>
+    <string name="charge_bypass_min_level_title">Minimum battery level</string>
+    <string name="charge_bypass_min_level_summary">Auto-disable bypass if battery drops below this percentage</string>
+
+    <string name="charge_status_title">Live charger telemetry</string>
+    <string name="charge_status_summary">Real-time SMB5 / charge-pump readings and active limits</string>
+    <string name="charge_reset_title">Reset charging settings</string>
+    <string name="charge_reset_summary">Restore stock 67W charging limit and disable bypass charging</string>
+    <string name="charge_reset_message">Disable charge speed limit, turn off bypass charging, and reset hardware nodes to stock defaults?</string>
+    <string name="charge_reset_button">Reset to stock</string>
+    <string name="charge_reset_confirm">Reset</string>
 
     <!-- AI Master Picture Engine -->
     <string name="screen_enhance_engine_title">AI Master Picture Engine</string>

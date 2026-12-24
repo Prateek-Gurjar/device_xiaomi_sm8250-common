@@ -301,19 +301,45 @@
 
         <activity
             android:name=".charge.ChargeActivity"
-            android:label="@string/charge_bypass_title"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:label="@string/charge_hub_title"
             android:exported="true"
-            android:theme="@style/Theme.SubSettingsBase">
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.battery" />
             <meta-data
                 android:name="com.android.settings.summary"
-                android:resource="@string/charge_bypass_summary" />
+                android:resource="@string/charge_hub_summary" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/charger_24px" />
+            <meta-data
+                android:name="com.android.settings.icon_tintable"
+                android:value="true" />
         </activity>
+
+        <service
+            android:name=".charge.ChargeControlService"
+            android:exported="false" />
+
+        <service
+            android:name=".charge.ChargeSpeedTileService"
+            android:exported="true"
+            android:icon="@drawable/charger_24px"
+            android:label="@string/charge_speed_tile_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
 
         <service
             android:name=".charge.BypassChargeTileService"
@@ -324,6 +350,9 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
         </service>
 
         <!-- Display Saturation tile service -->

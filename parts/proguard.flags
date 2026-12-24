@@ -22,6 +22,10 @@
   *;
 }
 
+-keep class org.lineageos.settings.charge.** {
+  *;
+}
+
 -keep class org.lineageos.settings.thermal.* {
   *;
 }

@@ -1,17 +1,7 @@
 /*
- * Copyright (C) 2025 The LineageOS Project
+ * Copyright (C) 2025-2026 The LineageOS Project
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.charge;
@@ -33,14 +23,12 @@ import java.util.concurrent.Executors;
 public class BypassChargeTileService extends TileService {
 
     private static final String TAG = "BypassChargeTile";
-    private ChargeUtils chargeUtils;
     private ExecutorService executorService;
     private Handler mainHandler;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        chargeUtils = new ChargeUtils(this);
         executorService = Executors.newSingleThreadExecutor();
         mainHandler = new Handler(Looper.getMainLooper());
     }
@@ -57,55 +45,48 @@ public class BypassChargeTileService extends TileService {
     public void onStartListening() {
         super.onStartListening();
         executorService.execute(() -> {
-            boolean enabled = chargeUtils.isBypassChargeEnabled();
-            mainHandler.post(() -> updateTileUI(enabled));
+            boolean supported = ChargeController.isBypassSupported();
+            boolean enabled = supported && ChargeController.isNodeBypassEnabled();
+            mainHandler.post(() -> updateTileUI(supported, enabled));
         });
     }
 
     @Override
     public void onClick() {
         super.onClick();
-
         Tile tile = getQsTile();
-        if (tile == null) {
-            return;
-        }
+        if (tile == null) return;
 
-        int currentState = tile.getState();
-        boolean newEnabled = currentState != Tile.STATE_ACTIVE;
-
-        if (newEnabled) {
-            executorService.execute(() -> {
-                ChargeUtils.SafetyCheckResult safetyCheck = chargeUtils.performSafetyChecks();
-
-                if (!safetyCheck.isSafe()) {
+        boolean nextEnabled = tile.getState() != Tile.STATE_ACTIVE;
+        executorService.execute(() -> {
+            if (nextEnabled) {
+                ChargeController.SafetyStatus status = ChargeController.checkBypassSafety(this);
+                if (!status.getSafe()) {
                     mainHandler.post(() -> {
-                        Toast.makeText(this, 
-                                getString(R.string.charge_bypass_safety_failed, 
-                                        safetyCheck.getReason()),
+                        Toast.makeText(this,
+                                getString(R.string.charge_bypass_safety_failed, status.getReason()),
                                 Toast.LENGTH_LONG).show();
-                        updateTileUI(false);
+                        updateTileUI(ChargeController.isBypassSupported(), false);
                     });
                     return;
                 }
-
-                chargeUtils.enableBypassCharge(true);
-                mainHandler.post(() -> updateTileUI(true));
-            });
-        } else {
-            updateTileUI(false);
-            executorService.execute(() -> {
-                chargeUtils.enableBypassCharge(false);
-            });
-        }
+            }
+            ChargeController.setBypassEnabled(this, nextEnabled);
+            mainHandler.post(() -> updateTileUI(ChargeController.isBypassSupported(), nextEnabled));
+        });
     }
 
-    private void updateTileUI(boolean enabled) {
+    private void updateTileUI(boolean supported, boolean enabled) {
         Tile tile = getQsTile();
-        if (tile != null) {
+        if (tile == null) return;
+        if (!supported) {
+            tile.setState(Tile.STATE_UNAVAILABLE);
+            tile.setSubtitle(getString(R.string.charge_speed_unavailable_short));
+        } else {
             tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-            tile.updateTile();
+            tile.setSubtitle(enabled ? getString(R.string.touch_tile_on) : getString(R.string.touch_tile_off));
         }
+        tile.updateTile();
     }
 
     public static void updateTile(Context context) {
