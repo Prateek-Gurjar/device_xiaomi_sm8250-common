@@ -135,11 +135,26 @@
             android:permission="ColorService">
         </service>
 
+        <service
+            android:name=".thermal.ThermalTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_settings_thermal"
+            android:label="@string/thermal_tile_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <activity
             android:name=".thermal.ThermalActivity"
-            android:exported="false"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
             android:label="@string/thermal_title"
-            android:theme="@style/Theme.SubSettingsBase_v31">
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />

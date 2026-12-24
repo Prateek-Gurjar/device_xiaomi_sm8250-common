@@ -42,16 +42,70 @@
 
     <!-- Thermal Profiles -->
     <string name="thermal_title">Thermal Profiles</string>
-    <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
+    <string name="thermal_summary">Adjust global and per-app thermal profiles for optimum performance</string>
+    <string name="thermal_hub_subtitle">Dynamic thermal-map resolution, auto-classify &amp; live telemetry</string>
+    <string name="thermal_tile_title">Thermal Profile</string>
+    <string name="thermal_tile_per_app">%1$s (App)</string>
+
+    <string name="thermal_tab_profiles">Profiles</string>
+    <string name="thermal_tab_apps">Apps</string>
+    <string name="thermal_tab_inspector">Inspector</string>
+
+    <string name="thermal_automation_title">Smart automation</string>
+    <string name="thermal_automation_summary">Automatic per-app switching and screen-off cooling</string>
+    <string name="thermal_per_app_title">Per-app overrides</string>
+    <string name="thermal_per_app_summary">Switch thermal profile automatically when launching configured apps</string>
+    <string name="thermal_auto_classify_title">Auto-classify apps</string>
+    <string name="thermal_auto_classify_summary">Detect games, benchmarks, cameras, browsers, and streaming apps automatically</string>
+    <string name="thermal_cool_screen_off_title">Cool mode when screen off</string>
+    <string name="thermal_cool_screen_off_summary">Apply low-power cooling profile while display is off</string>
+    <string name="thermal_global_section_title">Global fallback profile</string>
+
+    <string name="thermal_apps_title">Per-app thermal rules</string>
+    <string name="thermal_apps_summary">Tap any app to assign a profile or leave it on Auto</string>
+    <string name="thermal_option_auto_desc">Use smart auto-classification or fall back to your global profile</string>
+
+    <string name="thermal_telemetry_title">Live telemetry</string>
+    <string name="thermal_telemetry_summary">Current sconfig node, active state, and temperature sensor</string>
+    <string name="thermal_map_title">Resolved thermal-map.conf</string>
+    <string name="thermal_map_summary">%1$d profile mappings decrypted from /vendor/etc</string>
+    <string name="thermal_map_empty">Could not read or decrypt thermal-map.conf; SM8250 fallback codes are active.</string>
+    <string name="thermal_details_unavailable">Could not decrypt or parse this profile config on this device.</string>
+
+    <string name="thermal_reset_all_title">Reset overrides</string>
+    <string name="thermal_reset_all_summary">Clear all manual per-app thermal profile assignments</string>
+    <string name="thermal_reset_all_message">Clear every manual per-app thermal profile override and return to Auto/Global?</string>
+    <string name="thermal_reset_all_button">Clear all overrides</string>
+    <string name="thermal_reset_confirm">Reset</string>
+
     <string name="thermal_default">Default</string>
+    <string name="thermal_default_desc">Balanced stock thermal limits for everyday use</string>
     <string name="thermal_benchmark">Benchmark</string>
+    <string name="thermal_benchmark_desc">Minimal throttling (nolimits) for peak synthetic scores</string>
     <string name="thermal_browser">Browser</string>
+    <string name="thermal_browser_desc">Optimized light-load profile for smooth web browsing</string>
     <string name="thermal_camera">Camera</string>
+    <string name="thermal_camera_desc">Tuned ISP and sustained capture thermals</string>
     <string name="thermal_dialer">Dialer</string>
+    <string name="thermal_dialer_desc">Cooler, power-efficient profile for voice calls</string>
     <string name="thermal_gaming">Gaming</string>
+    <string name="thermal_gaming_desc">Higher CPU/GPU headroom for standard games (mgame)</string>
+    <string name="thermal_heavy_gaming">Heavy Gaming</string>
+    <string name="thermal_heavy_gaming_desc">Aggressive gaming profile for demanding 3D titles (tgame)</string>
+    <string name="thermal_performance">Performance</string>
+    <string name="thermal_performance_desc">High-performance sustained mode (hp-mgame / hp-normal)</string>
     <string name="thermal_navigation">Navigation</string>
+    <string name="thermal_navigation_desc">Balances GPS, display brightness, and heat while driving</string>
     <string name="thermal_streaming">Streaming</string>
-    <string name="thermal_video">Video</string>
+    <string name="thermal_streaming_desc">Efficient decoding and lower skin temp for video streaming</string>
+    <string name="thermal_video">Video Playback</string>
+    <string name="thermal_video_desc">Cool playback tuning for local video players</string>
+    <string name="thermal_video_call">Video Call</string>
+    <string name="thermal_video_call_desc">Balanced camera, encoder, and thermal limits for calls</string>
+    <string name="thermal_4k_recording">4K / 8K Recording</string>
+    <string name="thermal_4k_recording_desc">Extended thermal envelope for high-bitrate video capture</string>
+    <string name="thermal_cool">Cool / Battery Saver</string>
+    <string name="thermal_cool_desc">Strict thermal limits for lowest heat and battery drain (huanji)</string>
 
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_tile_title">Refresh Rate</string>
