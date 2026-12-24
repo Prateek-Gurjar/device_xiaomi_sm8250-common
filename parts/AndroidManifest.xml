@@ -267,11 +267,13 @@
 
         <activity
             android:name=".hbm.HBMActivity"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
             android:label="@string/hbm_fragment_title"
-            android:exported="false"
-            android:theme="@style/Theme.SubSettingsBase">
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data
                 android:name="com.android.settings.category"
@@ -281,12 +283,23 @@
                 android:resource="@string/hbm_fragment_summary" />
         </activity>
 
-        <activity 
-            android:name=".hbm.HBMFragment" />
-
         <service
             android:name=".hbm.AutoHBMService"
             android:exported="false" />
+
+        <service
+            android:name=".hbm.AutoHbmTileService"
+            android:icon="@drawable/ic_hbm_tile"
+            android:label="@string/auto_hbm_title"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
 
         <service
             android:name=".hbm.HBMModeTileService"
