@@ -1,71 +1,114 @@
 /*
- * Copyright (C) 2020 The LineageOS Project
+ * Copyright (C) 2020-2026 The LineageOS Project
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.refreshrate;
 
-import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
 import android.app.ActivityTaskManager.RootTaskInfo;
 import android.app.IActivityTaskManager;
-import android.app.TaskStackListener;
 import android.app.Service;
+import android.app.TaskStackListener;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Handler;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.os.IBinder;
-import android.util.Log;
 import android.os.RemoteException;
 
 public class RefreshService extends Service {
 
-    private static final String TAG = "RefreshService";
-    private static final boolean DEBUG = true;
-
-    private String mPreviousApp;
+    private String mCurrentApp = "";
+    private boolean mIsLandscape = false;
     private RefreshUtils mRefreshUtils;
+    private SharedPreferences mPrefs;
     private IActivityTaskManager mActivityTaskManager;
 
-    private BroadcastReceiver mIntentReceiver = new BroadcastReceiver() {
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
+            (prefs, key) -> {
+                if (RefreshUtils.KEY_ENABLED.equals(key)
+                        || (key != null && key.startsWith("app_rate_"))) {
+                    applyCurrent();
+                }
+            };
+
+    private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            mPreviousApp = "";
+            if (intent == null || intent.getAction() == null) return;
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                mRefreshUtils.restoreSystemRefreshRate();
+            } else {
+                updateForegroundApp();
+                applyCurrent();
+            }
+        }
+    };
+
+    private final TaskStackListener mTaskListener = new TaskStackListener() {
+        @Override
+        public void onTaskStackChanged() {
+            updateForegroundApp();
         }
     };
 
     @Override
     public void onCreate() {
-        if (DEBUG) Log.d(TAG, "Creating service");
+        super.onCreate();
+        mRefreshUtils = new RefreshUtils(this);
+        mIsLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        mPrefs = getSharedPreferences(RefreshUtils.PREFS_NAME, MODE_PRIVATE);
+        mPrefs.registerOnSharedPreferenceChangeListener(mPrefListener);
         try {
             mActivityTaskManager = ActivityTaskManager.getService();
             mActivityTaskManager.registerTaskStackListener(mTaskListener);
-        } catch (RemoteException e) {
-            // Do nothing
+        } catch (RemoteException ignored) {
         }
-        mRefreshUtils = new RefreshUtils(this);
-        registerReceiver();
-        super.onCreate();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(mReceiver, filter);
+        updateForegroundApp();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (DEBUG) Log.d(TAG, "Starting service");
+        applyCurrent();
         return START_STICKY;
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        boolean landscape = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (landscape != mIsLandscape) {
+            mIsLandscape = landscape;
+            applyCurrent();
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (mPrefs != null) mPrefs.unregisterOnSharedPreferenceChangeListener(mPrefListener);
+        try {
+            unregisterReceiver(mReceiver);
+        } catch (Exception ignored) {
+        }
+        try {
+            if (mActivityTaskManager != null) {
+                mActivityTaskManager.unregisterTaskStackListener(mTaskListener);
+            }
+        } catch (Exception ignored) {
+        }
+        if (mRefreshUtils != null) {
+            mRefreshUtils.restoreSystemRefreshRate();
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -73,38 +116,23 @@ public class RefreshService extends Service {
         return null;
     }
 
-    private void registerReceiver() {
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        filter.addAction(Intent.ACTION_SCREEN_ON);        
-        this.registerReceiver(mIntentReceiver, filter);
+    private void updateForegroundApp() {
+        try {
+            if (mActivityTaskManager == null) return;
+            final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
+            if (info == null || info.topActivity == null) return;
+            String pkg = info.topActivity.getPackageName();
+            if (pkg != null && !pkg.equals(mCurrentApp) && !"com.android.systemui".equals(pkg)) {
+                mCurrentApp = pkg;
+                applyCurrent();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
-    private final TaskStackListener mTaskListener = new TaskStackListener() {
-        @Override
-        public void onTaskStackChanged() {
-            try {
-                final RootTaskInfo info = mActivityTaskManager.getFocusedRootTaskInfo();
-                if (info == null || info.topActivity == null) {
-                    return;
-                }
-                String foregroundApp = info.topActivity.getPackageName();
-                int state = mRefreshUtils.getStateForPackage(foregroundApp);
-                
-                if (!mRefreshUtils.isAppInList) {
-                    mRefreshUtils.getOldRate();
-                }
-
-                if (!foregroundApp.equals(mPreviousApp)) {
-                    mRefreshUtils.setRefreshRate(foregroundApp);
-                    mPreviousApp = foregroundApp;
-                }
-                if (state == RefreshUtils.STATE_LAND && mRefreshUtils.isAppInList) {
-                    mRefreshUtils.checkOrientationAndSetRate(foregroundApp);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+    private void applyCurrent() {
+        if (mRefreshUtils != null) {
+            mRefreshUtils.applyForPackage(mCurrentApp, mIsLandscape);
         }
-    };
+    }
 }
