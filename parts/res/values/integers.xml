@@ -12,8 +12,8 @@
      limitations under the License.
 -->
 <resources>
-    <!-- Touch profiles -->
-    <integer name="smoothness_default">0</integer>
-    <integer name="smoothness_min">0</integer>
-    <integer name="smoothness_max">3</integer>
+    <!-- Touch profiles (POCO F4 / munch focaltech_3658u DTS range: 1..5, default 3) -->
+    <integer name="smoothness_default">3</integer>
+    <integer name="smoothness_min">1</integer>
+    <integer name="smoothness_max">5</integer>
 </resources>

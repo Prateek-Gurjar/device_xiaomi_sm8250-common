@@ -6,6 +6,9 @@
 
 android_app {
     name: "XiaomiParts",
+    defaults: [
+        "SettingsLibDefaults",
+    ],
 
     srcs: [
         "src/**/*.kt",
@@ -21,6 +24,17 @@ android_app {
     static_libs: [
         "org.lineageos.settings.resources",
         "SettingsLib",
+        "androidx.activity_activity-compose",
+        "androidx.compose.animation_animation",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-text",
+        "androidx.core_core",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.preference_preference",
         "//hardware/xiaomi:vendor.xiaomi.hardware.touchfeature-V1.0-java",
         "//hardware/xiaomi:vendor.xiaomi.hardware.displayfeature-V1.0-java",
     ],

@@ -348,15 +348,16 @@ public class ThermalSettingsFragment extends SettingsBasePreferenceFragment
             holder.touchIcon.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    TouchSettingsFragment touchSettingsFragment = new TouchSettingsFragment();
-                    Bundle bundle = new Bundle();
-                    bundle.putString("appName", entry.label);
-                    bundle.putString("packageName", entry.info.packageName);
-                    touchSettingsFragment.setArguments(bundle);
-                    getActivity().getSupportFragmentManager().beginTransaction()
-                            .replace(R.id.content_frame, touchSettingsFragment, "touchSettingsFragment")
-                            .addToBackStack(null)
-                            .commit();
+                    android.content.Intent intent = new android.content.Intent(
+                            requireContext(),
+                            org.lineageos.settings.touch.TouchControlActivity.class);
+                    intent.putExtra(
+                            org.lineageos.settings.touch.TouchControlActivity.EXTRA_PACKAGE_NAME,
+                            entry.info.packageName);
+                    intent.putExtra(
+                            org.lineageos.settings.touch.TouchControlActivity.EXTRA_APP_NAME,
+                            entry.label);
+                    startActivity(intent);
                 }
             });
 

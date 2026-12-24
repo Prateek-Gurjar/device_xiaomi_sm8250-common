@@ -26,8 +26,12 @@ public class Constants {
     public static final int MODE_TOUCH_ACTIVE_MODE = 1;
     public static final int MODE_TOUCH_UP_THRESHOLD = 2;
     public static final int MODE_TOUCH_TOLERANCE = 3;
+    public static final int MODE_TOUCH_AIM_SENSITIVITY = 4;
+    public static final int MODE_TOUCH_TAP_STABILITY = 5;
+    public static final int MODE_TOUCH_EXPERT_MODE = 6;
     public static final int MODE_TOUCH_EDGE_FILTER = 7;
     public static final int MODE_TOUCH_ROTATION = 8;
+    public static final int MODE_TOUCH_REPORT_RATE = 9;
 
     public static final String PREF_TOUCH_GAME_MODE = "touch_game_mode";
     public static final String PREF_TOUCH_RESISTANT = "touch_resistant";

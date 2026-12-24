@@ -57,7 +57,6 @@ public class ThermalService extends Service {
                     setThermalProfile();
                     break;
             }
-            mThermalUtils.resetTouchModes();
         }
     };
 

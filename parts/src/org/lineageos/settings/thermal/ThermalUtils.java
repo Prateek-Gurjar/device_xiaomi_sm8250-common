@@ -210,87 +210,17 @@ public final class ThermalUtils {
             }
         }
         FileUtils.writeLine(THERMAL_SCONFIG, state);
-
-        if (state == THERMAL_STATE_BENCHMARK || state == THERMAL_STATE_GAMING) {
-            updateTouchModes(packageName);
-        } else if (mTouchModeChanged) {
-            resetTouchModes();
-        }
     }
 
     private void updateTouchModes(String packageName) {
-        String values = mSharedPrefs.getString(packageName, null);
-        resetTouchModes();
-
-        if (values == null || values.isEmpty()) {
-            return;
-        }
-
-        String[] value = values.split(",");
-        int gameMode = Integer.parseInt(value[Constants.TOUCH_GAME_MODE]);
-        int touchResponse = Integer.parseInt(value[Constants.TOUCH_RESPONSE]);
-        int touchSensitivity = Integer.parseInt(value[Constants.TOUCH_SENSITIVITY]);
-        int touchResistant = Integer.parseInt(value[Constants.TOUCH_RESISTANT]);
-        int touchActiveMode = (touchResponse != 0 && touchSensitivity != 0 && touchResistant != 0)
-                ? 1 : 0;
-        try {
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_TOLERANCE, touchSensitivity);
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_UP_THRESHOLD, touchResponse);
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_EDGE_FILTER, touchResistant);
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_GAME_MODE, gameMode);
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_ACTIVE_MODE, touchActiveMode);
-        } catch (RemoteException e) {
-            // Do nothing
-        }
-
-        mTouchModeChanged = true;
-        updateTouchRotation();
+        // Delegated to unified TouchControlService / TouchControlCoordinator
     }
 
     protected void resetTouchModes() {
-        if (!mTouchModeChanged) {
-            return;
-        }
-
-        try {
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_GAME_MODE);
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_ACTIVE_MODE);
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_UP_THRESHOLD);
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_TOLERANCE);
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_EDGE_FILTER);
-            mTouchFeature.resetTouchMode(Constants.MODE_TOUCH_ROTATION);
-        } catch (RemoteException e) {
-            // Do nothing
-        }
-
-        mTouchModeChanged = false;
+        // Delegated to unified TouchControlService / TouchControlCoordinator
     }
 
     protected void updateTouchRotation() {
-        if (!mTouchModeChanged) {
-            return;
-        }
-
-        int touchRotation = 0;
-        switch (mDisplay.getRotation()) {
-            case Surface.ROTATION_0:
-                touchRotation = 0;
-                break;
-            case Surface.ROTATION_90:
-                touchRotation = 1;
-                break;
-            case Surface.ROTATION_180:
-                touchRotation = 2;
-                break;
-            case Surface.ROTATION_270:
-                touchRotation = 3;
-                break;
-        }
-
-        try {
-            mTouchFeature.setTouchMode(Constants.MODE_TOUCH_ROTATION, touchRotation);
-        } catch (RemoteException e) {
-            // Do nothing
-        }
+        // Delegated to unified TouchControlService / TouchControlCoordinator
     }
 }

@@ -144,11 +144,105 @@
     <string name="music_headset_scenario_video">Video</string>
     <string name="music_headset_scenario_vocal">Voice</string>
 
-    <!-- High Touch Polling -->
+    <!-- High Touch Polling & Unified Touch Control -->
     <string name="htsr_title">Touch Responsiveness</string>
     <string name="htsr_enable_title">Increase Touch Responsiveness</string>
-    <string name="htsr_enable_summary">Increases touch polling rate to decrease latency</string>    
-    <string name="htsr_enable_summary_not_supported">Increase Touch Responsiveness is currently not supported by the kernel</string>
+    <string name="htsr_enable_summary">Increases touch polling rate to decrease latency</string>
+    <string name="htsr_enable_summary_not_supported">High touch sampling rate is not supported by this kernel or the touch node is missing.</string>
+    <string name="htsr_card_subtitle">Boost hardware polling rate globally or per app</string>
+    <string name="htsr_global_title">Global HTSR boost</string>
+    <string name="htsr_global_summary">Force high touch polling rate for all apps</string>
+    <string name="htsr_auto_title">Auto-enable for selected apps</string>
+    <string name="htsr_auto_summary">Turn on high touch sampling automatically when chosen apps are in foreground</string>
+    <string name="htsr_per_app_title">Per-app HTSR boost</string>
+    <string name="htsr_per_app_summary">Select apps that automatically trigger high touch polling rate</string>
+    <string name="htsr_description">Higher touch sampling lowers input latency and makes touch feel noticeably snappier, especially in fast-paced games. Keeping it enabled globally may slightly increase battery usage.</string>
+
+    <string name="touch_hub_title">Touch Control</string>
+    <string name="touch_hub_subtitle">High touch sampling, per-app tuning &amp; diagnostics</string>
+    <string name="touch_hub_summary">Configure HTSR, game mode touch tuning, and live polling tests</string>
+    <string name="touch_back">Back</string>
+    <string name="touch_toggle_amoled">Toggle AMOLED black theme</string>
+    <string name="touch_refresh">Refresh</string>
+    <string name="touch_search_apps">Search apps</string>
+    <string name="touch_nothing_supported">Neither the HTSR sysfs node nor the TouchFeature HAL is available on this device.</string>
+
+    <string name="touch_tab_htsr">HTSR</string>
+    <string name="touch_tab_gamemode">Game Mode</string>
+    <string name="touch_tab_tools">Tools</string>
+
+    <string name="touch_tile_on">On</string>
+    <string name="touch_tile_off">Off</string>
+    <string name="touch_tile_auto">Auto</string>
+    <string name="touch_tile_unavailable">Unavailable</string>
+
+    <string name="touch_gamemode_section_title">Per-app TouchFeature</string>
+    <string name="touch_gamemode_section_summary">Apply tuned touch profiles automatically when games or custom apps open</string>
+    <string name="touch_gamemode_auto_title">Automatic profiles</string>
+    <string name="touch_gamemode_auto_summary">Switch touch controller modes dynamically for configured apps</string>
+    <string name="touch_games_category">Detected games</string>
+    <string name="touch_custom_category">Custom apps</string>
+    <string name="touch_no_games">No games detected automatically. Add apps manually below.</string>
+    <string name="touch_add_app_title">Add app</string>
+    <string name="touch_add_app_summary">Configure TouchFeature tuning for any installed app</string>
+    <string name="touch_remove_app_title">Remove custom app</string>
+    <string name="touch_remove_app_message">Remove %1$s and delete its saved touch profile?</string>
+    <string name="touch_remove_confirm">Remove</string>
+
+    <string name="touch_app_config_title">App Touch Tuning</string>
+    <string name="touch_profile_controls_title">Profile controls</string>
+    <string name="touch_profile_controls_summary">Enable Game Mode and optional HTSR boost for this app</string>
+    <string name="touch_app_enable_game_mode">Enable Game Mode</string>
+    <string name="touch_app_enable_game_mode_summary">Activate firmware game mode and custom touch parameters in this app</string>
+    <string name="touch_app_boost_htsr">Boost HTSR in this app</string>
+    <string name="touch_app_boost_htsr_summary">Enable high touch sampling rate automatically while this app is active</string>
+
+    <string name="touch_tuning_title">Touch parameters</string>
+    <string name="touch_tuning_summary">Ranges are queried live from the TouchFeature HAL</string>
+    <string name="touch_tuning_unavailable">No tunable touch parameters reported by this panel.</string>
+    <string name="touch_mode_manual">Manual</string>
+    <string name="touch_mode_expert">Expert</string>
+    <string name="touch_expert_description">Choose a firmware-defined preset from the device tree (focaltech_3658u touch-expert-array on POCO F4).</string>
+    <string name="touch_expert_preset_1">Preset 1 — Balanced</string>
+    <string name="touch_expert_preset_1_desc">Smooth all-around responsiveness and stability</string>
+    <string name="touch_expert_preset_2">Preset 2 — Competitive</string>
+    <string name="touch_expert_preset_2_desc">Sharper reaction and faster aim response</string>
+    <string name="touch_expert_preset_3">Preset 3 — Ultra</string>
+    <string name="touch_expert_preset_3_desc">Maximum aggressiveness for high-tempo gaming</string>
+
+    <string name="touch_up_threshold_title">Touch-up threshold</string>
+    <string name="touch_up_threshold_summary">Controls finger lift detection and tap release speed</string>
+    <string name="touch_tolerance_title">Jitter tolerance</string>
+    <string name="touch_tolerance_summary">Controls filtering for micro-movements and repeated taps</string>
+    <string name="touch_aim_sensitivity_title">Aim sensitivity</string>
+    <string name="touch_aim_sensitivity_summary">Controls tracking responsiveness during continuous swipes</string>
+    <string name="touch_tap_stability_title">Tap stability</string>
+    <string name="touch_tap_stability_summary">Stabilizes rapid multi-finger taps and reduces accidental drift</string>
+    <string name="touch_edge_filter_title">Edge rejection</string>
+    <string name="touch_edge_filter_summary">Adjusts palm and edge touch rejection width</string>
+
+    <string name="touch_reset_title">Reset profile</string>
+    <string name="touch_reset_message">Reset touch tuning for %1$s back to firmware defaults?</string>
+    <string name="touch_reset_confirm">Reset</string>
+    <string name="touch_reset_hw_title">Reset touch controller</string>
+    <string name="touch_reset_hw_summary">Immediately restore bump_sample_rate and TouchFeature modes to defaults</string>
+    <string name="touch_reset_hw_button">Reset hardware state</string>
+
+    <string name="touch_test_title">Polling rate test</string>
+    <string name="touch_test_short_summary">Measure live Hz</string>
+    <string name="touch_test_summary">Measure instant, peak, and 1-second average touch polling rate with live HTSR &amp; Game Mode toggles</string>
+    <string name="touch_open_tester">Launch live tester</string>
+    <string name="touch_open_tester_summary">Fullscreen crosshair, sparkline graph &amp; instant toggles</string>
+    <string name="touch_test_htsr">HTSR</string>
+    <string name="touch_test_game_mode">Game Mode</string>
+    <string name="touch_reset_peak">Reset peak</string>
+
+    <string name="touch_debug_title">HAL diagnostics</string>
+    <string name="touch_debug_short_summary">Inspect modes 0–9</string>
+    <string name="touch_debug_summary">Live values and ranges queried from vendor.xiaomi.hardware.touchfeature@1.0</string>
+    <string name="touch_hw_status_title">Controller status</string>
+    <string name="touch_hw_status_summary">Live sysfs node, HAL binding, and coordinator state</string>
+    <string name="touch_hal_unavailable_hint">Unable to bind vendor.xiaomi.hardware.touchfeature@1.0 on this device.</string>
 
     <!-- Saturation -->
     <string name="saturation_title">Display Saturation</string>

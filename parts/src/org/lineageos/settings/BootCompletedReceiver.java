@@ -38,7 +38,7 @@ import org.lineageos.settings.kcal.KcalSettings;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.display.ColorService;
 import org.lineageos.settings.refreshrate.RefreshUtils;
-import org.lineageos.settings.touchsampling.TouchSamplingUtils;
+import org.lineageos.settings.touch.TouchControlCoordinator;
 import org.lineageos.settings.utils.FileUtils;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -61,7 +61,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         ThermalUtils.startService(context);
         RefreshUtils.startService(context);
         VppUtils.startService(context);
-        TouchSamplingUtils.restoreSamplingValue(context);
+        TouchControlCoordinator.syncService(context);
         ColorService.startService(context);
         FileUtils.enableService(context);
         overrideHdrTypes(context);

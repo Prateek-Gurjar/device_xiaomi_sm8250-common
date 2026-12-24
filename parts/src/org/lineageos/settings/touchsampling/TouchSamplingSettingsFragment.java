@@ -1,35 +1,24 @@
 /*
- * Copyright (C) 2018 The LineageOS Project
+ * Copyright (C) 2018-2026 The LineageOS Project
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.touchsampling;
 
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.provider.Settings;
+
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.SwitchPreferenceCompat;
 
-import org.lineageos.settings.R;
-import org.lineageos.settings.touchsampling.TouchSamplingUtils;
-import org.lineageos.settings.utils.FileUtils;
-
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+
+import org.lineageos.settings.R;
+import org.lineageos.settings.touch.TouchControlCoordinator;
+import org.lineageos.settings.touch.TouchPrefs;
+import org.lineageos.settings.touch.TouchSamplingUtils;
 
 public class TouchSamplingSettingsFragment extends SettingsBasePreferenceFragment implements
         OnPreferenceChangeListener {
@@ -41,14 +30,19 @@ public class TouchSamplingSettingsFragment extends SettingsBasePreferenceFragmen
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-      addPreferencesFromResource(R.xml.htsr_settings);
-        getActivity().getActionBar().setDisplayHomeAsUpEnabled(true);
-        mHTSRPreference = (SwitchPreferenceCompat) findPreference(HTSR_ENABLE_KEY);
-        if (FileUtils.fileExists(TouchSamplingUtils.HTSR_FILE)) {
+        addPreferencesFromResource(R.xml.htsr_settings);
+        if (getActivity() != null && getActivity().getActionBar() != null) {
+            getActivity().getActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        mHTSRPreference = findPreference(HTSR_ENABLE_KEY);
+        if (mHTSRPreference == null) return;
+
+        if (TouchSamplingUtils.isSupported()) {
             mHTSRPreference.setEnabled(true);
+            mHTSRPreference.setChecked(TouchPrefs.isHtsrGlobalEnabled(requireContext()));
             mHTSRPreference.setOnPreferenceChangeListener(this);
-            enableHTSR(0);
         } else {
+            mHTSRPreference.setChecked(false);
             mHTSRPreference.setSummary(R.string.htsr_enable_summary_not_supported);
             mHTSRPreference.setEnabled(false);
         }
@@ -57,25 +51,19 @@ public class TouchSamplingSettingsFragment extends SettingsBasePreferenceFragmen
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         if (HTSR_ENABLE_KEY.equals(preference.getKey())) {
-            enableHTSR((Boolean) newValue ? 1 : 0);
+            final boolean enable = (Boolean) newValue;
+            TouchPrefs.setHtsrGlobalEnabled(requireContext(), enable);
+            TouchControlCoordinator.syncService(requireContext());
         }
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
+        if (item.getItemId() == android.R.id.home && getActivity() != null) {
             getActivity().onBackPressed();
             return true;
         }
         return false;
-    }
-
-    private void enableHTSR(Integer enable) {
-            FileUtils.writeLine(TouchSamplingUtils.HTSR_FILE, enable.toString());
-            SharedPreferences preferences = getActivity().getSharedPreferences(SHAREDHTSR,Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = preferences.edit();
-            editor.putInt(SHAREDHTSR, enable);
-            editor.commit();
     }
 }
