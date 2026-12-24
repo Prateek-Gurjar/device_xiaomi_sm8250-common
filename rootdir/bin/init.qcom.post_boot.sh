@@ -812,22 +812,11 @@ KernelVersionA=${KernelVersionStr:0:1}
 KernelVersionB=${KernelVersionS%.*}
 
 function configure_read_ahead_kb_values() {
-    MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-    MemTotal=${MemTotalStr:16:8}
-
     dmpts=$(ls /sys/block/*/queue/read_ahead_kb | grep -e dm)
 
-    # Set 128 for <= 3GB &
-    # set 512 for >= 4GB targets.
-    if [ $MemTotal -le 3145728 ]; then
-        for dm in $dmpts; do
-            echo 128 > $dm
-        done
-    else
-        for dm in $dmpts; do
-            echo 512 > $dm
-        done
-    fi
+    for dm in $dmpts; do
+        echo 128 > $dm
+    done
 }
 
 function disable_core_ctl() {
