@@ -32,6 +32,9 @@ persist.sys.fuse.passthrough.enable=true
 # Fake encryption
 ro.crypto.state=encrypted
 
+# Feature flags
+persist.sys.fflag.override.settings_enable_monitor_phantom_procs=false
+
 # Fwk detect
 ro.vendor.qti.va_aosp.support=1
 
