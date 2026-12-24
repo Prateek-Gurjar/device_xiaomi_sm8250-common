@@ -40,6 +40,7 @@ import org.lineageos.settings.kcal.KcalSettings;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.display.ColorService;
 import org.lineageos.settings.refreshrate.RefreshUtils;
+import org.lineageos.settings.saturation.SaturationController;
 import org.lineageos.settings.touch.TouchControlCoordinator;
 import org.lineageos.settings.utils.FileUtils;
 
@@ -67,11 +68,14 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         ChargeController.syncService(context);
         PowerToolsManager.applyOnBoot(context);
         ColorService.startService(context);
+        SaturationController.restoreOnBoot(context);
         FileUtils.enableService(context);
         overrideHdrTypes(context);
 
         boolean dcDimmingEnabled = sharedPrefs.getBoolean(DC_DIMMING_ENABLE_KEY, false);
-        FileUtils.writeLine(DC_DIMMING_NODE, dcDimmingEnabled ? "1" : "0");
+        if (FileUtils.isFileWritable(DC_DIMMING_NODE)) {
+            FileUtils.writeLine(DC_DIMMING_NODE, dcDimmingEnabled ? "1" : "0");
+        }
 
         final PendingResult pending = goAsync();
         KcalSettings.restore(context, pending::finish);

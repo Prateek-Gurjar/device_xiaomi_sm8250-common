@@ -1,45 +1,40 @@
 /*
- * Copyright (C) 2024 The LineageOS Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-FileCopyrightText: 2024-2026 The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.saturation
 
-import android.app.PendingIntent
-import android.content.Intent
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
+/**
+ * Quick Settings tile cycling display saturation presets:
+ * Natural (90%) -> Default (100%) -> Vibrant (115%) -> Cinema (130%).
+ */
 class SaturationTileService : TileService() {
+
+    private val values = SaturationController.PRESETS.map { it.first }
+
     override fun onStartListening() {
         super.onStartListening()
-        updateTile()
+        updateTile(SaturationController.getSavedValue(this))
     }
 
     override fun onClick() {
         super.onClick()
-        val intent = Intent(this, SaturationActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-        startActivityAndCollapse(pendingIntent)
+        val cur = SaturationController.getSavedValue(this)
+        val idx = values.indexOf(cur)
+        val next = if (idx >= 0) values[(idx + 1) % values.size] else SaturationController.DEFAULT_VALUE
+        SaturationController.setSavedValue(this, next)
+        updateTile(next)
     }
 
-    private fun updateTile() {
-        qsTile?.apply {
-            state = Tile.STATE_ACTIVE
-            updateTile()
-        }
+    private fun updateTile(value: Int) {
+        val tile = qsTile ?: return
+        tile.state = if (value == SaturationController.DEFAULT_VALUE) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
+        val label = SaturationController.PRESETS.firstOrNull { it.first == value }?.second
+        tile.subtitle = if (label != null) "$label ($value%)" else "$value%"
+        tile.updateTile()
     }
 }
