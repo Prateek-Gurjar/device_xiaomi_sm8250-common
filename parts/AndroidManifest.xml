@@ -458,6 +458,14 @@
             android:name=".powertools.PowerToolsAutoBatteryService"
             android:exported="false" />
 
+        <!-- Xiaomi Thermal Config Viewer -->
+        <activity
+            android:name=".thermaleditor.ThermalConfigViewerActivity"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="false"
+            android:label="Thermal Config Viewer"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+
         <!-- Battery Health & Stats -->
         <activity
             android:name=".battery.BatteryHealthActivity"

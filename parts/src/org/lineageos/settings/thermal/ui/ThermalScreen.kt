@@ -1088,6 +1088,27 @@ fun ThermalScreen(
 
                     item {
                         TouchSectionCard(
+                            title = "Thermal Config Viewer",
+                            subtitle = "Decrypt and inspect raw /vendor/etc/thermal-*.conf files",
+                            icon = Icons.Rounded.DeveloperBoard,
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(
+                                            context,
+                                            org.lineageos.settings.thermaleditor.ThermalConfigViewerActivity::class.java,
+                                        )
+                                    )
+                                }
+                            ) {
+                                Text("Open Config Viewer")
+                            }
+                        }
+                    }
+
+                    item {
+                        TouchSectionCard(
                             title = stringResource(R.string.thermal_reset_all_title),
                             subtitle = stringResource(R.string.thermal_reset_all_summary),
                             icon = Icons.Rounded.RestartAlt,
