@@ -47,8 +47,8 @@ data class BatteryHealthSnapshot(
 
 /**
  * Battery Health & Stats reader tuned for POCO F4 (munch).
- * Probes TI bq27z561 fuel-gauge (/sys/class/power_supply/bms/*) and
- * qpnp-smb5 (/sys/class/power_supply/battery/*) with BatteryManager fallbacks.
+ * Probes TI bq27z561 fuel-gauge (/sys/class/power_supply/bms/) and
+ * qpnp-smb5 (/sys/class/power_supply/battery/) with BatteryManager fallbacks.
  */
 object BatteryHealthUtils {
 
