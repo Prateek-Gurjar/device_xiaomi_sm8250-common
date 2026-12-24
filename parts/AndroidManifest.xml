@@ -425,10 +425,13 @@
 
         <activity
             android:name=".speaker.ClearSpeakerActivity"
-            android:exported="false"
-            android:label="@string/clear_speaker_title">
+            android:configChanges="orientation|screenSize|uiMode"
+            android:exported="true"
+            android:label="@string/clear_speaker_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data
                 android:name="com.android.settings.category"
