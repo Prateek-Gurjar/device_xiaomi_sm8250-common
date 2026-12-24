@@ -99,7 +99,7 @@ class TouchControlActivity : ComponentActivity() {
                             amoledBlack = amoledBlack,
                             onToggleAmoled = { enabled ->
                                 amoledBlack = enabled
-                                TouchPrefs.setAmoledBlackEnabled(this, enabled)
+                                TouchPrefs.setAmoledBlackEnabled(this@TouchControlActivity, enabled)
                             },
                             onOpenAppConfig = { pkg, label, isCustom ->
                                 route = AppRoute(pkg, label, isCustom)
