@@ -302,3 +302,6 @@ wifi.aware.interface=wifi-aware0
 
 # Zygote
 zygote.critical_window.minute=10
+
+# Keep IWLAN in AP-assisted mode; init-qcril-data.rc sets "legacy" otherwise
+ro.telephony.iwlan_operation_mode=default
