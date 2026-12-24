@@ -145,6 +145,7 @@ fun TouchControlScreen(
 
     var halAvailable by remember { mutableStateOf(TouchFeatureManager.isAvailable()) }
     var gameModeAuto by remember { mutableStateOf(TouchPrefs.isGameModeAutoEnabled(context)) }
+    var gyroBoost by remember { mutableStateOf(TouchPrefs.isGyroBoostEnabled(context)) }
     var customPackages by remember { mutableStateOf(TouchPrefs.getCustomPackages(context)) }
     var profilesMap by remember { mutableStateOf<Map<String, TouchProfile>>(emptyMap()) }
 
@@ -704,6 +705,18 @@ fun TouchControlScreen(
                                 onCheckedChange = { enabled ->
                                     gameModeAuto = enabled
                                     TouchPrefs.setGameModeAutoEnabled(context, enabled)
+                                    syncNow()
+                                },
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                            TouchSwitchRow(
+                                title = "High-rate gyro boost in games",
+                                summary = "Keep gyroscope (400 Hz) & rotation vector (200 Hz) active while gaming",
+                                checked = gyroBoost,
+                                enabled = gameModeAuto,
+                                onCheckedChange = { enabled ->
+                                    gyroBoost = enabled
+                                    TouchPrefs.setGyroBoostEnabled(context, enabled)
                                     syncNow()
                                 },
                             )

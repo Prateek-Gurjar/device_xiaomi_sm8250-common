@@ -50,7 +50,7 @@ object TouchControlCoordinator {
             )
         val needGameMode = (halAvailable || htsrAvailable) &&
             TouchPrefs.isGameModeAutoEnabled(context) &&
-            TouchPrefs.hasAnyEnabledGameProfile(context)
+            (TouchPrefs.hasAnyEnabledGameProfile(context) || TouchPrefs.isGyroBoostEnabled(context))
         return needHtsr || needGameMode
     }
 

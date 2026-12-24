@@ -67,6 +67,7 @@ object TouchPrefs {
     const val KEY_HTSR_AUTO = "htsr_auto_enabled"
     const val KEY_HTSR_APPS = "htsr_auto_apps"
     const val KEY_GAME_MODE_AUTO = "touch_game_mode_auto_enabled"
+    const val KEY_GYRO_BOOST = "touch_gyro_boost_enabled"
     const val KEY_CUSTOM_PACKAGES = "touch_custom_packages"
     const val KEY_AMOLED_BLACK = "ui_amoled_black"
     const val KEY_MIGRATED_LEGACY = "legacy_migrated_v1"
@@ -244,6 +245,13 @@ object TouchPrefs {
             .apply()
     }
 
+    fun isGyroBoostEnabled(context: Context): Boolean =
+        getSharedPreferences(context).getBoolean(KEY_GYRO_BOOST, true)
+
+    fun setGyroBoostEnabled(context: Context, enabled: Boolean) {
+        getSharedPreferences(context).edit().putBoolean(KEY_GYRO_BOOST, enabled).apply()
+    }
+
     fun isAmoledBlackEnabled(context: Context): Boolean =
         getSharedPreferences(context).getBoolean(KEY_AMOLED_BLACK, false)
 
@@ -265,6 +273,7 @@ object TouchPrefs {
             put(KEY_HTSR_AUTO, isHtsrAutoEnabled(context))
             put(KEY_HTSR_APPS, JSONArray(getHtsrAutoApps(context).sorted()))
             put(KEY_GAME_MODE_AUTO, isGameModeAutoEnabled(context))
+            put(KEY_GYRO_BOOST, isGyroBoostEnabled(context))
             put(KEY_CUSTOM_PACKAGES, JSONArray(getCustomPackages(context).sorted()))
             put(KEY_AMOLED_BLACK, isAmoledBlackEnabled(context))
             put("profiles", profiles)
@@ -281,6 +290,9 @@ object TouchPrefs {
         }
         if (json.has(KEY_GAME_MODE_AUTO)) {
             editor.putBoolean(KEY_GAME_MODE_AUTO, json.optBoolean(KEY_GAME_MODE_AUTO, true))
+        }
+        if (json.has(KEY_GYRO_BOOST)) {
+            editor.putBoolean(KEY_GYRO_BOOST, json.optBoolean(KEY_GYRO_BOOST, true))
         }
         if (json.has(KEY_AMOLED_BLACK)) {
             editor.putBoolean(KEY_AMOLED_BLACK, json.optBoolean(KEY_AMOLED_BLACK, false))

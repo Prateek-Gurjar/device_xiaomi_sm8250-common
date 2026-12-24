@@ -13,7 +13,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
@@ -31,6 +36,15 @@ class TouchControlService : Service() {
 
     private var taskListenerRegistered = false
     private var receiverRegistered = false
+
+    private var gyroThread: HandlerThread? = null
+    private var gyroHandler: Handler? = null
+    private var gyroBoosted = false
+
+    private val gyroListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent?) {}
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    }
 
     @Volatile
     private var screenOn = true
@@ -60,6 +74,7 @@ class TouchControlService : Service() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     screenOn = false
+                    setGyroBoost(false)
                     scheduleRefresh(force = true)
                 }
                 Intent.ACTION_SCREEN_ON,
@@ -104,7 +119,8 @@ class TouchControlService : Service() {
                         addAction(Intent.ACTION_SCREEN_OFF)
                         addAction(Intent.ACTION_SCREEN_ON)
                         addAction(Intent.ACTION_USER_PRESENT)
-                    }
+                    },
+                    Context.RECEIVER_NOT_EXPORTED,
                 )
             }.isSuccess
         }
@@ -132,6 +148,7 @@ class TouchControlService : Service() {
     }
 
     override fun onDestroy() {
+        setGyroBoost(false)
         if (::prefs.isInitialized) {
             prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         }
@@ -162,14 +179,67 @@ class TouchControlService : Service() {
 
     private val refreshRunnable = Runnable { refreshInternal() }
 
+    private fun isGamePackage(pkg: String?): Boolean {
+        if (pkg.isNullOrEmpty()) return false
+        @Suppress("DEPRECATION")
+        return runCatching {
+            val ai = packageManager.getApplicationInfo(pkg, 0)
+            ai.category == ApplicationInfo.CATEGORY_GAME ||
+                (ai.flags and ApplicationInfo.FLAG_IS_GAME) != 0
+        }.getOrDefault(false)
+    }
+
+    @Synchronized
+    private fun setGyroBoost(enable: Boolean) {
+        if (enable == gyroBoosted) return
+        val sm = getSystemService(SensorManager::class.java) ?: return
+        if (enable) {
+            val thread = gyroThread?.takeIf { it.isAlive }
+                ?: HandlerThread("GyroBoostThread").also {
+                    it.start()
+                    gyroThread = it
+                    gyroHandler = Handler(it.looper)
+                }
+            val handler = gyroHandler ?: Handler(thread.looper).also { gyroHandler = it }
+            val gyro = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+            val gameRv = sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            var registered = false
+            if (gyro != null) {
+                registered = sm.registerListener(gyroListener, gyro, 2500, 0, handler) || registered
+            }
+            if (gameRv != null) {
+                registered = sm.registerListener(gyroListener, gameRv, 5000, 0, handler) || registered
+            }
+            if (registered) {
+                gyroBoosted = true
+            } else {
+                thread.quitSafely()
+                gyroThread = null
+                gyroHandler = null
+            }
+        } else {
+            runCatching { sm.unregisterListener(gyroListener) }
+            gyroThread?.quitSafely()
+            gyroThread = null
+            gyroHandler = null
+            gyroBoosted = false
+        }
+    }
+
     private fun refreshInternal() {
         if (manualOverride) return
         if (!TouchControlCoordinator.shouldRunService(this)) {
+            setGyroBoost(false)
             TouchControlCoordinator.applyState(this, null, screenOn = true)
             stopSelf()
             return
         }
         TouchControlCoordinator.applyState(this, currentApp, screenOn = screenOn)
+        val wantGyro = screenOn &&
+            TouchPrefs.isGameModeAutoEnabled(this) &&
+            TouchPrefs.isGyroBoostEnabled(this) &&
+            (isGamePackage(currentApp) || TouchControlCoordinator.isGameModeCurrentlyActive())
+        setGyroBoost(wantGyro)
     }
 
     companion object {
