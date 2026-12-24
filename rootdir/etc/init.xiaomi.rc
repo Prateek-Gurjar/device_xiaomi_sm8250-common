@@ -124,6 +124,11 @@ on boot
     chown system system /sys/module/msm_drm/parameters/kcal_cont
     chown system system /sys/module/msm_drm/parameters/kcal_hue
 
+# Prioritize top-app and foreground tasks over background when CPUs are busy
+on property:sys.boot_completed=1
+    write /dev/cpuctl/top-app/cpu.shares 5120
+    write /dev/cpuctl/foreground/cpu.shares 4196
+    write /dev/cpuctl/background/cpu.shares 512
 # PowerTools ZRAM service (SM8250 / POCO F4)
 service vendor.parts-zram /vendor/bin/init.parts.zram.sh
     class main
