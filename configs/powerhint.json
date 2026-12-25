@@ -545,7 +545,7 @@
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "GPUMinFreq",
       "Duration": 0,
-      "Value": "0"
+      "Value": "5"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
