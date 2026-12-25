@@ -153,6 +153,7 @@
         "5 => 400000000",
         "6 => 305000000"
       ],
+      "DefaultIndex": 6,
       "ResetOnInit": true
     },
     {
