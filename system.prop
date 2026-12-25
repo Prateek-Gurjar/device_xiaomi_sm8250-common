@@ -72,6 +72,7 @@ vendor.sys.thermal.data.path=/data/vendor/thermal/
 
 # SurfaceFlinger
 debug.renderengine.blur_algorithm=kawase2_fix_aliasing
+debug.sf.disable_client_composition_cache=0
 debug.hwui.use_hint_manager=true
 debug.hwui.target_cpu_time_percent=20
 
