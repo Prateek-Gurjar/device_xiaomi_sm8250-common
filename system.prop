@@ -78,3 +78,7 @@ debug.hwui.target_cpu_time_percent=20
 
 # Zygote
 persist.device_config.runtime_native.usap_pool_enabled=true
+
+# LMKD
+ro.lmk.relaxed_available_memory=true
+ro.lmk.swap_compression_ratio=2
