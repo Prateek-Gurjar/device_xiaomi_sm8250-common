@@ -27,9 +27,11 @@ allow devicesettings_app {
 allow devicesettings_app vendor_sysfs_graphics:dir search;
 allow devicesettings_app vendor_sysfs_graphics:file rw_file_perms;
 
-# Allow devicesettings_app to access battery sysfs for charge bypass & health stats
+# Allow devicesettings_app to access battery & usb sysfs for charge bypass, boost & health stats
 allow devicesettings_app vendor_sysfs_battery_supply:dir search;
 allow devicesettings_app vendor_sysfs_battery_supply:file rw_file_perms;
+allow devicesettings_app vendor_sysfs_usb_supply:dir search;
+allow devicesettings_app vendor_sysfs_usb_supply:file rw_file_perms;
 r_dir_file(devicesettings_app, sysfs_battery_supply)
 
 # Allow devicesettings_app to read GPU metrics for PowerTools Live Monitor

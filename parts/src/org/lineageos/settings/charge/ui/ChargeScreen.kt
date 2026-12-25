@@ -451,7 +451,7 @@ fun ChargeScreen(
                                 if (boostEnabled) {
                                     TouchSwitchRow(
                                         title = "Force charger verification",
-                                        summary = "Write pd_verifed=1 if fastcharge_mode stays inactive (use with caution)",
+                                        summary = "Write pd_authentication=1 if fastcharge_mode stays inactive (use with caution)",
                                         checked = boostForceAuth,
                                         onCheckedChange = { enabled ->
                                             boostForceAuth = enabled

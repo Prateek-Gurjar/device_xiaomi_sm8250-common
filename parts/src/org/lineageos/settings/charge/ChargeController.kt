@@ -36,8 +36,7 @@ object ChargeController {
     const val NODE_CHARGE_LIMIT_MAX = "/sys/class/power_supply/battery/charge_control_limit_max"
     const val NODE_INPUT_SUSPEND = "/sys/class/power_supply/battery/input_suspend"
     const val NODE_FASTCHARGE_MODE = "/sys/class/power_supply/usb/fastcharge_mode"
-    const val NODE_PD_VERIFIED = "/sys/class/power_supply/usb/pd_verifed"
-    const val NODE_CHARGER_TEMP = "/sys/class/thermal/thermal_message/charger_temp"
+    const val NODE_PD_VERIFIED = "/sys/class/power_supply/usb/pd_authentication"
 
     // SharedPreferences keys (single source of truth across UI, services, and QS tiles)
     const val PREF_LIMIT_ENABLED = "turbo_limit_enabled"
@@ -122,7 +121,7 @@ object ChargeController {
 
     @JvmStatic
     fun isChargeBoostSupported(): Boolean =
-        FileUtils.fileExists(NODE_FASTCHARGE_MODE) || FileUtils.fileExists(NODE_CHARGER_TEMP)
+        FileUtils.fileExists(NODE_FASTCHARGE_MODE)
 
     @JvmStatic
     fun isChargeBoostEnabled(context: Context): Boolean =
@@ -423,7 +422,7 @@ object ChargeController {
             }
         }
 
-        // 3. Charge Boost (fastcharge_mode / charger_temp / optional pd_verifed) with 42°C guard
+        // 3. Charge Boost (fastcharge_mode / optional pd_authentication) with 42°C guard
         if (isChargeBoostSupported()) {
             val tempC = readBatteryTempC(appContext)
             if (tempC >= BOOST_TEMP_HOT_C) boostHotLockout = true
@@ -433,9 +432,6 @@ object ChargeController {
                 isChargerConnected(appContext) && !isNodeBypassEnabled()
             if (FileUtils.fileExists(NODE_FASTCHARGE_MODE) && FileUtils.isFileWritable(NODE_FASTCHARGE_MODE)) {
                 FileUtils.writeLine(NODE_FASTCHARGE_MODE, if (boostOn) "1" else "0")
-            }
-            if (FileUtils.fileExists(NODE_CHARGER_TEMP) && FileUtils.isFileWritable(NODE_CHARGER_TEMP)) {
-                FileUtils.writeLine(NODE_CHARGER_TEMP, if (boostOn) "8" else "0")
             }
             if (boostOn && isBoostForceAuthEnabled(appContext) &&
                 FileUtils.fileExists(NODE_PD_VERIFIED) && FileUtils.isFileWritable(NODE_PD_VERIFIED)
