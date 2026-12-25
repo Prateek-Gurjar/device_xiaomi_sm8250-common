@@ -7,3 +7,6 @@ allow init vendor_sysfs_battery_supply:file rw_file_perms;
 
 # Bind the app-readable FastRPC shell copy over the vendor DSP image.
 allow init adsprpcd_file:file mounton;
+
+# Allow init to chown the flash_state node to cameraserver
+allow init sys_thermal_flash_state:file { open read setattr };

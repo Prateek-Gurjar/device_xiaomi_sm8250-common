@@ -167,3 +167,6 @@ genfscon sysfs /module/msm_drm/parameters/kcal_sat u:object_r:vendor_sysfs_kcal:
 genfscon sysfs /module/msm_drm/parameters/kcal_val u:object_r:vendor_sysfs_kcal:s0
 genfscon sysfs /module/msm_drm/parameters/kcal_cont u:object_r:vendor_sysfs_kcal:s0
 genfscon sysfs /module/msm_drm/parameters/kcal_hue u:object_r:vendor_sysfs_kcal:s0
+
+# Thermal
+genfscon sysfs /devices/virtual/thermal/thermal_message/flash_state u:object_r:sys_thermal_flash_state:s0
